@@ -216,7 +216,9 @@ class OverlayE2ETest {
 
     @Test
     fun switchingAppsCloses() {
-        shell("am start -a android.settings.SETTINGS")
+        // -S restarts Settings: a window already on screen (left open in desktop mode) coming
+        // to the front again sends no window change, so the overlay would have nothing to react to
+        shell("am start -S -a android.settings.SETTINGS")
         assertTrue("overlay still open", device.wait(Until.gone(panel), TIMEOUT))
     }
 
