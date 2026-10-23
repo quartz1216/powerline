@@ -1,6 +1,6 @@
 # Powerline Cleanup & Optimization Roadmap
 
-> **Status:** Phases 0–4 done. Phase 5 (toolchain) is optional and not started
+> **Status:** Phases 0–4 done; Phase 5 (toolchain) in progress on `v2.1/phase5-toolchain`
 > **Baseline:** `v2/phase6-7-cleanup-release` @ `4b6aa57` (V2 feature-complete, not yet merged to `main`)
 > **Target:** V2.1 — same features, less code, faster overlay
 > **Last updated:** 2026-10-23
@@ -116,7 +116,7 @@ This roadmap makes the app **smaller, simpler and faster without changing what t
 
 ### Phase 0 — Baseline
 
-- [ ] Merge V2 into `main` (prerequisite; cleanup branches are cut from `main`). Until then the work runs on `v2.1/cleanup-optimization`, cut from `v2/phase6-7-cleanup-release`.
+- [x] Merge V2 into `main`: done with PR #81 (`v2.1/cleanup-optimization`, which held Phases 0–4).
 - [x] Record the baseline in §6 with `scripts/measure.sh` (release build signed with the debug key; Alt+Space written to `/dev/input` as root).
 - [x] Add a JVM benchmark over 1000 apps: `SearchBenchmarkTest` (whole pipeline with history-based signals). It replaces `PerformanceTest`, which searched an empty index.
 - [x] Log `AppIndex` load time and reloads (`AppIndex: Indexed N apps in X ms`).
