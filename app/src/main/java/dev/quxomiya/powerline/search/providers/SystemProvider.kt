@@ -14,9 +14,8 @@ import dev.quxomiya.powerline.search.SystemAlias
 import dev.quxomiya.powerline.ui.theme.PowerlineIcons
 import kotlinx.coroutines.flow.StateFlow
 
-// Android settings pages, toggles and media keys, matched by their English names. A reserved
-// alias lists one kind only, all of it before anything is typed ("set ", "toggle wi");
-// "info <app>" lists App info pages. Off with the System switch.
+// Android settings pages, matched by their English names; "set " lists only them, all of them
+// before anything is typed. "info <app>" lists App info pages. Off with the System switch.
 class SystemProvider(
     private val commands: StateFlow<List<AvailableSystemCommand>>,
     private val apps: StateFlow<List<IndexedApp>>
@@ -32,7 +31,6 @@ class SystemProvider(
         val query = if (kind != null) request.aliasRequest() else request
         return commands.value.mapNotNull { available ->
             val command = available.command
-            if (kind != null && command.kind != kind) return@mapNotNull null
             val match = if (kind != null && query.normalizedQuery.isEmpty()) {
                 0
             } else {
@@ -42,16 +40,12 @@ class SystemProvider(
                 id = "system:${command.id}",
                 providerId = id,
                 title = command.title,
-                subtitle = command.kind.title,
+                subtitle = SystemAlias.SET.title,
                 icon = available.icon,
                 section = section,
                 score = match,
                 action = command.action,
-                vectorIcon = when (command.action) {
-                    SearchAction.ToggleTorch -> PowerlineIcons.Flashlight
-                    is SearchAction.MediaKey -> PowerlineIcons.PlayArrow
-                    else -> PowerlineIcons.Settings
-                }
+                vectorIcon = PowerlineIcons.Settings
             )
         }
     }

@@ -112,27 +112,6 @@ object PowerlineIcons {
         )
     }
 
-    val ToggleOn: ImageVector by lazy {
-        icon(
-            "ToggleOn",
-            "M17 7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h10c2.76 0 5-2.24 5-5s-2.24-5-5-5z" +
-                "M17 15c-1.66 0-3-1.34-3-3s1.34-3 3-3s3 1.34 3 3s-1.34 3-3 3z"
-        )
-    }
-
-    val Flashlight: ImageVector by lazy {
-        icon(
-            "FlashlightOn",
-            "M6 2h12v3H6z" +
-                "M6 7v1l2 3v11h8V11l2-3V7H6z" +
-                "M12 15.5c-0.83 0-1.5-0.67-1.5-1.5s0.67-1.5 1.5-1.5s1.5 0.67 1.5 1.5S12.83 15.5 12 15.5z"
-        )
-    }
-
-    val PlayArrow: ImageVector by lazy {
-        icon("PlayArrow", "M8 5v14l11-7z")
-    }
-
     private fun icon(name: String, pathData: String): ImageVector =
         ImageVector.Builder(
             name = if ("." in name) name else "Filled.$name",

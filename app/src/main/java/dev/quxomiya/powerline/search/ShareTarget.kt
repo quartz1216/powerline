@@ -44,8 +44,6 @@ data class AliasChip(
             when (system) {
                 SystemAlias.SET -> PowerlineIcons.Settings
                 SystemAlias.INFO -> PowerlineIcons.Info
-                SystemAlias.TOGGLE -> PowerlineIcons.ToggleOn
-                SystemAlias.MEDIA -> PowerlineIcons.PlayArrow
             },
             system.placeholder
         )

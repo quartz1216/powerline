@@ -96,9 +96,8 @@ private fun BuiltIn.description(): String = when (this) {
     BuiltIn.BOOKMARKS -> "Puts an app, a link or an intent first when you type exactly its alias (\"ak\" for " +
         "Arknights). Unlike engine and share aliases, no space is needed."
     BuiltIn.CALCULATOR -> "Works out arithmetic such as 12*3 or 200*10%. Enter copies the result."
-    BuiltIn.SYSTEM -> "Finds Android settings pages, toggles and media keys by name (\"wifi\", \"battery\"). " +
-        "\"set\", \"toggle\" and \"media\" followed by a space list only those; \"info\" and an app name opens its " +
-        "App info. These four aliases are reserved."
+    BuiltIn.SYSTEM -> "Finds Android settings pages by name (\"wifi\", \"battery\"). \"set\" followed by a space " +
+        "lists only them; \"info\" and an app name opens its App info. These two aliases are reserved."
     BuiltIn.WEB -> "Searches the web with the default engine, or with another one when you type its alias " +
         "first (\"yt lofi\"). URLs open directly."
     BuiltIn.SHARE -> "Sends what you typed to the share sheet, or straight to an app when you type its alias first."

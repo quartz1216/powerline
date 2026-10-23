@@ -138,8 +138,8 @@ class QueryParserTest {
         assertEquals(SystemAlias.SET, request.system)
         assertEquals("Wi fi", request.aliasQuery)
         assertEquals(SystemAlias.INFO, withSystem.parse("info chrome").system)
-        assertEquals("", withSystem.parse("media ").aliasQuery)
-        assertEquals("", withSystem.splitAlias("toggle ")!!.second)
+        assertEquals("", withSystem.parse("set ").aliasQuery)
+        assertEquals("", withSystem.splitAlias("info ")!!.second)
     }
 
     // An engine stored with a reserved alias (from before it was reserved) never wins

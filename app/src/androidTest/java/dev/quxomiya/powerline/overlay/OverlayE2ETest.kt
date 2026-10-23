@@ -166,21 +166,6 @@ class OverlayE2ETest {
         }
     }
 
-    // Android 10+: the Internet panel over the current app
-    @Test
-    fun toggleAliasOpensInternetPanel() {
-        try {
-            type("toggle internet")
-            assertNotNull("toggle not shown", device.wait(Until.findObject(By.text("Internet")), TIMEOUT))
-            shell("input keyevent KEYCODE_ENTER")
-            assertTrue("overlay still open", device.wait(Until.gone(panel), TIMEOUT))
-            assertTrue("panel not opened", device.wait(Until.hasObject(By.pkg("com.android.settings")), TIMEOUT))
-        } finally {
-            device.pressBack()
-            device.pressHome()
-        }
-    }
-
     @Test
     fun infoAliasOpensAppInfo() {
         try {

@@ -6,7 +6,6 @@ import android.content.pm.ActivityInfo
 import android.content.pm.ResolveInfo
 import android.graphics.drawable.ColorDrawable
 import android.provider.Settings
-import android.view.KeyEvent
 import androidx.test.core.app.ApplicationProvider
 import dev.quxomiya.powerline.data.PowerlineDefaults
 import dev.quxomiya.powerline.domain.models.AppInfo
@@ -208,20 +207,19 @@ class ProvidersTest {
         runBlocking { SystemProvider(commands, apps).search(systemParser.parse(query), context) }
 
     @Test
-    fun systemPlainQueryMixesPagesAndToggles() {
-        val wifi = system("wifi").filter { it.title == "Wi-Fi" }
-        assertEquals(setOf("Settings", "Toggle"), wifi.map { it.subtitle }.toSet())
-        assertTrue(wifi.all { it.score == SearchRanker.EXACT })
+    fun systemPlainQueryFindsPages() {
+        val item = system("wifi").single()
+        assertEquals("Wi-Fi", item.title)
+        assertEquals(SearchRanker.EXACT, item.score)
+        assertEquals(SearchAction.OpenSettings(Settings.ACTION_WIFI_SETTINGS), item.action)
         assertTrue(system("chrome").isEmpty())
     }
 
     @Test
-    fun systemAliasListsOnlyItsKind() {
-        assertTrue(system("set wi").all { it.subtitle == "Settings" })
-        assertEquals(listOf("Wi-Fi"), system("toggle wifi").map { it.title })
-        // Before anything is typed, the whole kind
-        assertEquals(SystemCommands.ALL.count { it.kind == SystemAlias.MEDIA }, system("media ").size)
-        assertEquals(SearchAction.MediaKey(KeyEvent.KEYCODE_MEDIA_NEXT), system("media next").single().action)
+    fun setAliasListsPages() {
+        assertEquals(listOf("Wi-Fi"), system("set wifi").map { it.title })
+        // Before anything is typed, every page
+        assertEquals(SystemCommands.ALL.size, system("set ").size)
     }
 
     @Test
@@ -240,11 +238,10 @@ class ProvidersTest {
         assertEquals(0, system("yt wifi").size)
     }
 
-    // Robolectric resolves no settings page until one is registered; media keys need nothing
+    // Robolectric resolves no settings page until one is registered
     @Test
-    fun onlyResolvingCommandsAreAvailable() {
-        val kinds = context.availableSystemCommands().map { it.command.kind }.toSet()
-        assertEquals(setOf(SystemAlias.MEDIA), kinds)
+    fun onlyResolvingPagesAreAvailable() {
+        assertTrue(context.availableSystemCommands().isEmpty())
 
         val settings = ResolveInfo().apply {
             activityInfo = ActivityInfo().apply {
@@ -253,10 +250,7 @@ class ProvidersTest {
             }
         }
         shadowOf(context.packageManager).addResolveInfoForIntent(Intent(Settings.ACTION_WIFI_SETTINGS), settings)
-        val wifi = context.availableSystemCommands().filter { it.command.title == "Wi-Fi" }
-        // The page, and the toggle falling back to it (no Wi-Fi panel here)
-        assertEquals(listOf(SystemAlias.SET, SystemAlias.TOGGLE), wifi.map { it.command.kind })
-        assertEquals(SearchAction.OpenSettings(Settings.ACTION_WIFI_SETTINGS), wifi.last().command.action)
+        assertEquals(listOf("Wi-Fi"), context.availableSystemCommands().map { it.command.title })
     }
 
     private fun indexed(label: String, packageName: String, className: String, aliases: List<String> = emptyList()) =
