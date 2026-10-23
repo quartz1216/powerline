@@ -37,6 +37,7 @@
 ### Tested on
 - Android Studio emulator (virtual)
   - Desktop setup (like Pixel for desktop)
+  - Android XR (the search panel floats in your space)
 - Xiaomi Pad Mini (physical)
   - Tablet mode and Workstation mode
   - Gboard (US and Japanese)
