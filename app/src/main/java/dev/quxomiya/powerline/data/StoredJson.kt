@@ -1,6 +1,7 @@
 package dev.quxomiya.powerline.data
 
 import android.util.Log
+import dev.quxomiya.powerline.search.Bookmark
 import dev.quxomiya.powerline.search.SearchEngine
 import dev.quxomiya.powerline.search.ShareTarget
 import org.json.JSONArray
@@ -26,6 +27,29 @@ object StoredJson {
     fun ofShareTargets(targets: List<ShareTarget>): String = write(targets) {
         JSONObject().put("id", id).put("name", name).put("alias", alias)
             .put("packageName", packageName).put("className", className)
+    }
+
+    // A bookmark has either an app (both component parts) or a URL; anything else is dropped
+    fun bookmarks(json: String): List<Bookmark>? = read(json) {
+        val bookmark = Bookmark(
+            getString("id"),
+            getString("alias"),
+            getString("name"),
+            optStringOrNull("packageName"),
+            optStringOrNull("className"),
+            optStringOrNull("url")
+        )
+        val isApp = bookmark.packageName != null && bookmark.className != null && bookmark.url == null
+        val isUrl = bookmark.url != null && bookmark.packageName == null && bookmark.className == null
+        if (!isApp && !isUrl) throw JSONException("Neither an app nor a URL")
+        bookmark
+    }
+
+    fun ofBookmarks(bookmarks: List<Bookmark>): String = write(bookmarks) {
+        JSONObject().put("id", id).put("alias", alias).put("name", name)
+            .put("packageName", packageName ?: JSONObject.NULL)
+            .put("className", className ?: JSONObject.NULL)
+            .put("url", url ?: JSONObject.NULL)
     }
 
     fun history(json: String): List<HistoryItem>? = read(json) {

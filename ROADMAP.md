@@ -310,14 +310,14 @@ Every item keeps to: **no new permission and no wider use of the accessibility s
 
 - [ ] "now", "time", "date", "unix" (and similar) show the current time as local time, ISO 8601 and Unix seconds; Enter copies the selected one, like the calculator.
 
-### 8.3 Bookmarks
+### 8.3 Bookmarks (done)
 
 Different from the Web search and Share aliases, which switch the query to one engine or target after "<alias> ".
 
-- [ ] In settings, tie an alias to an app (for example `ak` → Arknights) or to a URL (`gh` → a GitHub page).
-- [ ] Typing exactly the alias puts its app or URL at the very top, above apps, calculator and web results, with no space and no mode switch. Partial input ("a") ranks as usual.
-- [ ] An alias must be unique across app / URL aliases, Web search engines and Share targets (the validator already keeps engines and targets apart), so `yt` and `yt ` never mean two things.
-- [ ] Stored with the other search settings, so it is backed up like them.
+- [x] In settings (Functions → Bookmarks), tie an alias to an app (for example `ak` → Arknights) or to a URL (`gh` → a GitHub page).
+- [x] Typing exactly the alias (case and width folded) puts its app or URL in a Bookmarks section above apps, calculator and web results, with no space and no mode switch; the app is not listed again under Apps. Partial input ("a") ranks as usual. A URL bookmark shows the icon of the app that opens it; an app bookmark of an uninstalled app is left out.
+- [x] An alias is unique across bookmarks, Web search engines and Share targets (`SearchSettingsRepository.aliasesInUse`), so `yt` and `yt ` never mean two things. Known gap: Restore defaults in Web search can bring back a built-in engine alias that a bookmark took over meanwhile.
+- [x] Stored with the other search settings (`bookmarks`), so it is backed up like them. Tests: `BookmarksTest`, `StoredJsonTest`, `SearchSettingsRepositoryTest`, `OverlayE2ETest.bookmarkAliasComesFirst`.
 
 ### 8.4 Powerline commands
 

@@ -29,7 +29,7 @@ class ProviderRegistryTest {
     @Test
     fun switchedOffBuiltInsDoNotRun() {
         assertEquals(
-            listOf(ResultSection.CALCULATOR, ResultSection.SHARE),
+            listOf(ResultSection.BOOKMARKS, ResultSection.CALCULATOR, ResultSection.SHARE),
             sections("hello", disabled = setOf(BuiltIn.APPS, BuiltIn.WEB))
         )
         assertEquals(emptyList<ResultSection>(), sections("yt lofi", disabled = setOf(BuiltIn.WEB)))

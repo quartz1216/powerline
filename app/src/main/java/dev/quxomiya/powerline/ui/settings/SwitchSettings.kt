@@ -84,6 +84,7 @@ fun FunctionDetails(builtIn: BuiltIn) {
                 onCheckedChange = repository::setShowPackageName
             )
         }
+        BuiltIn.BOOKMARKS -> BookmarksSettings()
         BuiltIn.WEB -> WebSearchSettings()
         BuiltIn.SHARE -> ShareSettings()
         BuiltIn.CALCULATOR, BuiltIn.HOME, BuiltIn.CHIPS -> Unit
@@ -92,6 +93,8 @@ fun FunctionDetails(builtIn: BuiltIn) {
 
 private fun BuiltIn.description(): String = when (this) {
     BuiltIn.APPS -> "Finds apps by name, package name and common English names (\"phone\" finds 電話)."
+    BuiltIn.BOOKMARKS -> "Puts an app or a URL first when you type exactly its alias (\"ak\" for Arknights). " +
+        "Unlike engine and share aliases, no space is needed."
     BuiltIn.CALCULATOR -> "Works out arithmetic such as 12*3 or 200*10%. Enter copies the result."
     BuiltIn.WEB -> "Searches the web with the default engine, or with another one when you type its alias " +
         "first (\"yt lofi\"). URLs open directly."

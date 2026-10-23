@@ -3,6 +3,7 @@ package dev.quxomiya.powerline.data
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import dev.quxomiya.powerline.search.Bookmark
 import dev.quxomiya.powerline.search.BuiltIn
 import dev.quxomiya.powerline.search.SearchEngine
 import dev.quxomiya.powerline.search.ShareTarget
@@ -11,7 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 // The search settings: the built-in feature switches, the search engines and share targets
-// that become the overlay's alias chips, and the advanced switches.
+// that become the overlay's alias chips, the bookmarks, and the advanced switches.
 // Settings (MainActivity) and the overlay (accessibility service) share one process and one
 // instance, so an edit reaches the open overlay right away.
 class SearchSettingsRepository(context: Context) {
@@ -22,6 +23,9 @@ class SearchSettingsRepository(context: Context) {
 
     private val _shareTargets = MutableStateFlow(readShareTargets())
     val shareTargets: StateFlow<List<ShareTarget>> = _shareTargets.asStateFlow()
+
+    private val _bookmarks = MutableStateFlow(readBookmarks())
+    val bookmarks: StateFlow<List<Bookmark>> = _bookmarks.asStateFlow()
 
     private val _disabledBuiltIns = MutableStateFlow(readDisabledBuiltIns())
     val disabledBuiltIns: StateFlow<Set<BuiltIn>> = _disabledBuiltIns.asStateFlow()
@@ -47,6 +51,7 @@ class SearchSettingsRepository(context: Context) {
         when (key) {
             KEY_ENGINES -> _engines.value = readEngines()
             KEY_SHARE_TARGETS -> _shareTargets.value = readShareTargets()
+            KEY_BOOKMARKS -> _bookmarks.value = readBookmarks()
             in BUILT_IN_KEYS -> _disabledBuiltIns.value = readDisabledBuiltIns()
             KEY_SHOW_PACKAGE_NAME -> _showPackageName.value = readShowPackageName()
             KEY_FORCE_ASCII_INPUT -> _forceAsciiInput.value = readForceAsciiInput()
@@ -108,10 +113,25 @@ class SearchSettingsRepository(context: Context) {
         prefs.edit { putString(KEY_SHARE_TARGETS, StoredJson.ofShareTargets(targets)) }
     }
 
+    fun setBookmarks(bookmarks: List<Bookmark>) {
+        _bookmarks.value = bookmarks
+        prefs.edit { putString(KEY_BOOKMARKS, StoredJson.ofBookmarks(bookmarks)) }
+    }
+
+    // Every alias in use by an engine, a share target or a bookmark. An alias is unique across
+    // all three, so "yt" and "yt lofi" never mean two different things.
+    fun aliasesInUse(): List<String> =
+        _engines.value.mapNotNull { it.alias } + _shareTargets.value.map { it.alias } + _bookmarks.value.map { it.alias }
+
     // Unset means the built-in engines; unreadable data falls back to them too
     private fun readEngines(): List<SearchEngine> {
         val json = prefs.getString(KEY_ENGINES, null) ?: return PowerlineDefaults.SEARCH_ENGINES
         return StoredJson.engines(json) ?: PowerlineDefaults.SEARCH_ENGINES
+    }
+
+    private fun readBookmarks(): List<Bookmark> {
+        val json = prefs.getString(KEY_BOOKMARKS, null) ?: return emptyList()
+        return StoredJson.bookmarks(json) ?: emptyList()
     }
 
     private fun readShareTargets(): List<ShareTarget> {
@@ -124,10 +144,12 @@ class SearchSettingsRepository(context: Context) {
         const val PREFS_NAME = "powerline_settings"
         const val KEY_ENGINES = "search_engines"
         const val KEY_SHARE_TARGETS = "share_targets"
+        const val KEY_BOOKMARKS = "bookmarks"
         const val KEY_SHOW_PACKAGE_NAME = "show_package_name"
         const val KEY_FORCE_ASCII_INPUT = "force_ascii_input"
         private val BUILT_IN_KEYS = BuiltIn.entries.map { it.key }.toSet()
-        val KEYS = setOf(KEY_ENGINES, KEY_SHARE_TARGETS, KEY_SHOW_PACKAGE_NAME, KEY_FORCE_ASCII_INPUT) + BUILT_IN_KEYS
+        val KEYS = setOf(KEY_ENGINES, KEY_SHARE_TARGETS, KEY_BOOKMARKS, KEY_SHOW_PACKAGE_NAME, KEY_FORCE_ASCII_INPUT) +
+            BUILT_IN_KEYS
 
         @Volatile
         private var instance: SearchSettingsRepository? = null
@@ -151,6 +173,17 @@ object SearchSettingsValidator {
             trimmed.isEmpty() -> if (required) "Enter an alias" else null
             trimmed.any { it.isWhitespace() } -> "No spaces in an alias"
             others.any { it != null && it.equals(trimmed, ignoreCase = true) } -> "Alias \"$trimmed\" is already used"
+            else -> null
+        }
+    }
+
+    // A bookmark's URL: a web address, opened as it is
+    fun link(url: String): String? {
+        val trimmed = url.trim()
+        return when {
+            !trimmed.startsWith("https://", ignoreCase = true) && !trimmed.startsWith("http://", ignoreCase = true) ->
+                "Start with https://"
+            trimmed.any { it.isWhitespace() } -> "No spaces in a URL"
             else -> null
         }
     }

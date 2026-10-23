@@ -17,6 +17,7 @@ import dev.quxomiya.powerline.search.SearchItem
 import dev.quxomiya.powerline.search.SearchPipeline
 import dev.quxomiya.powerline.search.SearchUiState
 import dev.quxomiya.powerline.search.providers.AppsProvider
+import dev.quxomiya.powerline.search.providers.BookmarksProvider
 import dev.quxomiya.powerline.search.providers.CalculatorProvider
 import dev.quxomiya.powerline.search.providers.ShareProvider
 import dev.quxomiya.powerline.search.providers.WebProvider
@@ -79,6 +80,7 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
         context = application,
         registry = ProviderRegistry(
             listOf(
+                BookmarksProvider({ searchSettings.bookmarks.value }, appIndex.apps),
                 AppsProvider(appIndex.apps) { searchSettings.showPackageName.value },
                 CalculatorProvider(),
                 WebProvider(appIndex.availableEngines),

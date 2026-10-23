@@ -41,7 +41,6 @@ fun WebSearchSettings() {
     val context = LocalContext.current
     val repository = remember { SearchSettingsRepository.get(context) }
     val engines by repository.engines.collectAsState()
-    val targets by repository.shareTargets.collectAsState()
 
     var editing by remember { mutableStateOf<Editing>(Editing.None) }
     var confirmReset by remember { mutableStateOf(false) }
@@ -65,7 +64,7 @@ fun WebSearchSettings() {
         EngineEditDialog(
             initial = index?.let { engines.getOrNull(it) },
             isDefault = index == 0,
-            otherAliases = others.map { it.alias } + targets.map { it.alias },
+            otherAliases = repository.aliasesInUse() - index?.let { engines[it].alias },
             onSave = { engine, makeDefault ->
                 repository.setEngines(
                     when {

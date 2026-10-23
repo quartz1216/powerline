@@ -159,8 +159,12 @@ private const val BROWSER_PROBE_URL = "https://www.example.com/"
 
 // Icon of the app that opens this engine's URLs, else of the default browser. The icon in the
 // Web search settings; AppIndex does the same for all engines at once.
-fun Context.engineIcon(engine: SearchEngine): Drawable? =
-    (urlHandler(engine.probeUrl()) ?: urlHandler(BROWSER_PROBE_URL))?.loadIcon(packageManager)
+fun Context.engineIcon(engine: SearchEngine): Drawable? = linkIcon(engine.probeUrl())
+
+// Icon of the app that opens this URL (the app claiming the link, else the default browser).
+// Bookmarks use it in the results and the settings.
+fun Context.linkIcon(url: String): Drawable? =
+    (urlHandler(url) ?: urlHandler(BROWSER_PROBE_URL))?.loadIcon(packageManager)
 
 private fun SearchEngine.probeUrl() = url.replace("%s", "test")
 

@@ -1,5 +1,6 @@
 package dev.quxomiya.powerline.data
 
+import dev.quxomiya.powerline.search.Bookmark
 import dev.quxomiya.powerline.search.SearchEngine
 import dev.quxomiya.powerline.search.ShareTarget
 import org.junit.Assert.assertEquals
@@ -27,6 +28,26 @@ class StoredJsonTest {
         assertEquals(targets, StoredJson.shareTargets(StoredJson.ofShareTargets(targets)))
         val history = listOf(HistoryItem("com.a", "com.a.Main", 2), HistoryItem("com.b", "com.b.Main", 1))
         assertEquals(history, StoredJson.history(StoredJson.ofHistory(history)))
+    }
+
+    @Test
+    fun bookmarksRoundTripAppAndUrl() {
+        val bookmarks = listOf(
+            Bookmark("1", "ak", "Arknights", "com.YoStarJP.Arknights", "com.u8.sdk.U8UnityContext"),
+            Bookmark("2", "gh", "GitHub", url = "https://github.com/")
+        )
+        assertEquals(bookmarks, StoredJson.bookmarks(StoredJson.ofBookmarks(bookmarks)))
+    }
+
+    // Neither a complete app nor a URL, or both at once
+    @Test
+    fun bookmarkWithoutAClearTargetIsDropped() {
+        val json = """[
+            {"id":"1","alias":"a","name":"A","packageName":"com.a"},
+            {"id":"2","alias":"b","name":"B","packageName":"com.b","className":"com.b.Main","url":"https://b/"},
+            {"id":"3","alias":"c","name":"C","url":"https://c/"}
+        ]"""
+        assertEquals(listOf(Bookmark("3", "c", "C", url = "https://c/")), StoredJson.bookmarks(json))
     }
 
     @Test

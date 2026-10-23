@@ -48,7 +48,6 @@ import java.util.UUID
 fun ShareSettings() {
     val context = LocalContext.current
     val repository = remember { SearchSettingsRepository.get(context) }
-    val engines by repository.engines.collectAsState()
     val targets by repository.shareTargets.collectAsState()
 
     var editing by remember { mutableStateOf<Editing>(Editing.None) }
@@ -65,7 +64,7 @@ fun ShareSettings() {
         val index = (editing as? Editing.Existing)?.index
         ShareTargetEditDialog(
             initial = index?.let { targets.getOrNull(it) },
-            otherAliases = engines.map { it.alias } + targets.filterIndexed { i, _ -> i != index }.map { it.alias },
+            otherAliases = repository.aliasesInUse() - index?.let { targets[it].alias },
             onSave = { target ->
                 repository.setShareTargets(if (index == null) targets + target else targets.replaced(index, target))
                 editing = Editing.None

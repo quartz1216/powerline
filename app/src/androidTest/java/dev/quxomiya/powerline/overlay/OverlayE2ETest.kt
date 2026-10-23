@@ -10,7 +10,9 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import dev.quxomiya.powerline.data.SearchSettingsRepository
 import dev.quxomiya.powerline.data.UserDataRepository
+import dev.quxomiya.powerline.search.Bookmark
 import dev.quxomiya.powerline.services.PowerlineAccessibilityService
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -110,6 +112,25 @@ class OverlayE2ETest {
         assertNotNull(device.wait(Until.findObject(By.text("Search YouTube")), TIMEOUT))
         assertFalse(device.hasObject(By.text("Search Google")))
         assertFalse(device.hasObject(By.text("Share text")))
+    }
+
+    // A bookmark's exact alias puts it first; the repository is the one the overlay reads
+    @Test
+    fun bookmarkAliasComesFirst() {
+        val settings = SearchSettingsRepository.get(context)
+        val before = settings.bookmarks.value
+        val bookmark = Bookmark("e2e", "plbk", "Powerline", context.packageName, "${context.packageName}.MainActivity")
+        settings.setBookmarks(before + bookmark)
+        try {
+            type("plbk")
+            val first = device.wait(Until.findObject(By.text("Bookmark  ·  plbk")), TIMEOUT)
+            assertNotNull("bookmark not shown", first)
+            shell("input keyevent KEYCODE_ENTER")
+            assertTrue("overlay still open", device.wait(Until.gone(panel), TIMEOUT))
+            assertTrue(device.wait(Until.hasObject(By.pkg(context.packageName)), TIMEOUT))
+        } finally {
+            settings.setBookmarks(before)
+        }
     }
 
     @Test

@@ -2,6 +2,7 @@ package dev.quxomiya.powerline.data
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import dev.quxomiya.powerline.search.Bookmark
 import dev.quxomiya.powerline.search.SearchEngine
 import dev.quxomiya.powerline.search.ShareTarget
 import dev.quxomiya.powerline.search.BuiltIn
@@ -28,6 +29,19 @@ class SearchSettingsRepositoryTest {
     @Before
     fun setup() {
         prefs.edit().clear().commit()
+    }
+
+    @Test
+    fun bookmarksPersistAndShareTheAliasSpace() {
+        val bookmark = Bookmark("1", "ak", "Arknights", "com.YoStarJP.Arknights", "com.u8.sdk.U8UnityContext")
+        SearchSettingsRepository(context).apply {
+            setShareTargets(listOf(claude))
+            setBookmarks(listOf(bookmark))
+        }
+        val reopened = SearchSettingsRepository(context)
+        assertEquals(listOf(bookmark), reopened.bookmarks.value)
+        val aliases = reopened.aliasesInUse()
+        assertTrue("ak" in aliases && "cl" in aliases && "yt" in aliases)
     }
 
     @Test

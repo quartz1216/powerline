@@ -5,6 +5,7 @@ package dev.quxomiya.powerline.search
 // and settings section. Home and Chips are the empty-query app grid and alias chip row.
 enum class BuiltIn(val key: String, val title: String) {
     APPS("apps_enabled", "Apps"),
+    BOOKMARKS("bookmarks_enabled", "Bookmarks"),
     CALCULATOR("calculator_enabled", "Calculator"),
     WEB("web_enabled", "Web search"),
     SHARE("share_enabled", "Share"),
