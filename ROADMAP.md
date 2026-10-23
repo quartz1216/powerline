@@ -1,6 +1,6 @@
 # Powerline Cleanup & Optimization Roadmap
 
-> **Status:** Phases 0–4 done; Phase 5 (toolchain) in progress on `v2.1/phase5-toolchain`
+> **Status:** Phases 0–5 done
 > **Baseline:** `v2/phase6-7-cleanup-release` @ `4b6aa57` (V2 feature-complete, not yet merged to `main`)
 > **Target:** V2.1 — same features, less code, faster overlay
 > **Last updated:** 2026-10-23
@@ -176,13 +176,27 @@ Finding for Phase 4: on a fresh process, `AppIndex` finishes its IO work in ~50 
 
 **Done when:** first open < 200 ms, later opens < 80 ms on the reference emulator (log from `OverlayE2ETest`); memory while idle not higher than baseline. ✅ First open ~99 ms with the grid filled, later opens ~18 ms, idle memory ~26.0 MB (baseline ~28.7 MB).
 
-### Phase 5 — Toolchain (optional)
+### Phase 5 — Toolchain
 
-Only if Phases 1–4 are done. This is the largest change, and it is where the V2 roadmap drew the line.
+- [x] Java / JVM target 1.8 → 17.
+- [x] Gradle 8.8 → 9.8.1, AGP 8.2 → 9.4.1, Kotlin 1.9.23 → 2.4.20. AGP 9 compiles Kotlin itself (the Kotlin Android plugin is no longer applied; the root build only pins its version), and the Compose compiler comes from the Kotlin Compose Gradle plugin.
+- [x] `compileSdk` 34 → 37 (Compose BOM 2026.09.00 requires it), `targetSdk` 34 → 36. `targetSdk` stays at 36 for the Play release: it is what the physical device runs, and the edge-to-edge enforcement it brings was checked there (status screen, overlay, results).
+- [x] Libraries: Compose BOM 2026.09.00, core-ktx 1.19.1, lifecycle 2.11.0, activity-compose 1.13.0; tests: Robolectric 4.17 (API 36), coroutines-test 1.11.0, androidx.test 1.7.0, uiautomator 2.4.0. Every version was out at least two weeks.
+- [x] material3 no longer brings material-icons-core, so the six core icons Powerline uses (Add, Check, Close, Search, Share, Outlined Info) joined `PowerlineIcons`.
+- [x] Lint clean-ups that came with the new versions: core-ktx `SharedPreferences.edit` and `String.toUri`, `LocalLifecycleOwner` from lifecycle-runtime-compose, `KeyboardOptions.autoCorrectEnabled`. `SOFT_INPUT_ADJUST_RESIZE` (deprecated in API 30) stays: it decides how the overlay meets the IME.
+- [x] `scripts/device-tests.sh` runs the tests with `am instrument`. AGP 9's built-in device test platform reported a failed run as a successful build and uninstalled the app afterwards (which wiped the test tablet's data once); `android.experimental.androidTest.builtin_test_platform=false` did not switch it off. The script installs with `pm` on the device, because Xiaomi asks for a tap for every `adb install` (and with `pm` only for a first install), and afterwards restores the accessibility service and the HyperOS battery exemption.
+- [ ] ~~Baseline Profile~~ Tried and reverted. A generator module (macrobenchmark 1.5.0, Alt+Space through the hid keyboard) produced a profile, but neither device showed a gain: on the Xiaomi Pad mini, Android 16 compiles the APK's profile at install (`reason=baseline`), yet verify / baseline / speed measured within noise of each other; on the API 37 emulator profileinstaller 1.4.1 could not write the profile (`result=4`). Not worth a module, a 2 MB profile and its upkeep without a measured gain. `scripts/measure.sh` keeps `COMPILED=verify|speed-profile|speed` for checking again on a slower phone.
 
-- [ ] Java / JVM target 1.8 → 17.
-- [ ] Update `profileinstaller` (through Compose) and add the app's own Baseline Profile (see Phase 4).
-- [ ] AGP 8.2 → current, Kotlin 1.9 → 2.x with the Compose compiler Gradle plugin (strong skipping cuts recomposition), Compose BOM update, `compileSdk` / `targetSdk` update with the behavior changes reviewed.
+Device tests after Phase 5 on the Xiaomi Pad mini: 24 / 24 pass. Measured there (release, 5 runs, compiled as installed):
+
+| Metric | Before Phase 5 | After Phase 5 |
+|---|---|---|
+| Release APK size | 1,421 KB | 1,355 KB |
+| `MainActivity` cold start | 213 ms | 156–162 ms |
+| Overlay first open (grid filled) | 102 ms | 93–100 ms |
+| Overlay later opens | 35 ms | 34–35 ms |
+| Typing UI-thread p50 / p90 per frame | 2.1 / 9.3 ms | 3.2 / 6.1–6.7 ms |
+| Idle memory (PSS) | 83,832 KB | 73,643–74,771 KB |
 
 ---
 
@@ -254,4 +268,4 @@ Device tests: 23 / 24 pass, 1 skipped (`builtInAliasFindsDialer`: the tablet has
 | 2 | ~~Keep the `className == null` fallback for history entries?~~ | **Decided 2026-10-23:** no. Powerline is in closed testing, so nothing is kept for compatibility with earlier builds. |
 | 3 | ~~Simplify `SearchPipeline` timeouts after Phase 3 timings?~~ | **Kept** (Phase 3): the overhead is ~0.15 ms per query |
 | 4 | ~~Android Auto Backup included launch history and favorites. Keep, or exclude?~~ | **Decided 2026-10-23:** back up only the search settings (Built-in switches, Web search entries, Share entries, Advanced). History and favorites moved to `powerline_user_data`, which is not backed up. Done. |
-| 5 | Do Phase 5 (toolchain) in this roadmap or separately? | Separately |
+| 5 | ~~Do Phase 5 (toolchain) in this roadmap or separately?~~ | **Done in this roadmap** (2026-10-23) |

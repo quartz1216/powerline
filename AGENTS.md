@@ -27,7 +27,7 @@ scripts/device-tests.sh             # instrumented / E2E (emulator or device)
 
 - After a change, make sure at least `testDebugUnitTest` passes.
 - For changes touching UI or key handling, run `device-tests.sh` when possible. If you cannot, say so in the report.
-- Requires JDK 17 and Android SDK 34.
+- Requires JDK 17 and Android SDK 37 (compileSdk 37, targetSdk 36; keep targetSdk at 36 for the Play release).
 - Alt+Space is only caught from a physical keyboard. Key events injected with `adb shell input keyevent` / `keycombination` do not open the overlay, so do not try them for testing. The overlay can be driven by `device-tests.sh`: on an emulator or rooted device it writes to `/dev/input`; on a production device (Android 12+) it registers a virtual USB keyboard with `adb shell hid -`, which also works by hand (see `OverlayE2ETest.HidKeyboard`).
 
 ## Installing on a device
