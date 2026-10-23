@@ -5,12 +5,15 @@ import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
+import android.view.KeyEvent
 import android.widget.Toast
 import androidx.core.net.toUri
 import dev.quxomiya.powerline.data.UserDataRepository
 import dev.quxomiya.powerline.search.SearchAction
 import dev.quxomiya.powerline.search.SearchItem
 import dev.quxomiya.powerline.search.ShareTarget
+import dev.quxomiya.powerline.search.toIntent
 
 object ActionExecutor {
 
@@ -25,6 +28,9 @@ object ActionExecutor {
             is SearchAction.CopyText -> copyText(context, action.text)
             is SearchAction.ShareText -> shareText(context, action.text, action.target)
             is SearchAction.StartIntent -> startIntent(context, action)
+            is SearchAction.OpenSettings -> openSettings(context, action)
+            is SearchAction.ToggleTorch -> toggleTorch(context)
+            is SearchAction.MediaKey -> sendMediaKey(context, action.keyCode)
         }
         // Only app launches are history (recent row and frecency); see HistoryItem
         val action = item.action
@@ -81,6 +87,28 @@ object ActionExecutor {
             Toast.makeText(context, "No app opens this link", Toast.LENGTH_SHORT).show()
             false
         }
+    }
+
+    private fun openSettings(context: Context, action: SearchAction.OpenSettings): Boolean = try {
+        context.startActivity(action.toIntent())
+        true
+    } catch (e: Exception) {
+        Toast.makeText(context, "Cannot open this page", Toast.LENGTH_SHORT).show()
+        false
+    }
+
+    private fun toggleTorch(context: Context): Boolean {
+        val toggled = Torch.toggle(context)
+        if (!toggled) Toast.makeText(context, "Cannot use the flashlight", Toast.LENGTH_SHORT).show()
+        return toggled
+    }
+
+    // To the app holding the media session, as a headset button would
+    private fun sendMediaKey(context: Context, keyCode: Int): Boolean {
+        val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+        return true
     }
 
     private fun copyText(context: Context, text: String): Boolean {

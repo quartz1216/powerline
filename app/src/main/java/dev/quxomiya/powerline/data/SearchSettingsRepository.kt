@@ -8,6 +8,7 @@ import dev.quxomiya.powerline.search.Bookmark
 import dev.quxomiya.powerline.search.BuiltIn
 import dev.quxomiya.powerline.search.SearchEngine
 import dev.quxomiya.powerline.search.ShareTarget
+import dev.quxomiya.powerline.search.SystemAlias
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -173,6 +174,7 @@ object SearchSettingsValidator {
         return when {
             trimmed.isEmpty() -> if (required) "Enter an alias" else null
             trimmed.any { it.isWhitespace() } -> "No spaces in an alias"
+            SystemAlias.isReserved(trimmed) -> "Alias \"$trimmed\" is reserved"
             others.any { it != null && it.equals(trimmed, ignoreCase = true) } -> "Alias \"$trimmed\" is already used"
             else -> null
         }

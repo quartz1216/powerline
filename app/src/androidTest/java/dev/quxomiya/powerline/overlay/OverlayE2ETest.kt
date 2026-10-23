@@ -14,6 +14,7 @@ import dev.quxomiya.powerline.data.SearchSettingsRepository
 import dev.quxomiya.powerline.data.UserDataRepository
 import dev.quxomiya.powerline.search.Bookmark
 import dev.quxomiya.powerline.services.PowerlineAccessibilityService
+import java.util.regex.Pattern
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -146,6 +147,51 @@ class OverlayE2ETest {
             assertTrue("Settings not opened", device.wait(Until.hasObject(By.pkg("com.android.settings")), TIMEOUT))
         } finally {
             settings.setBookmarks(before)
+            device.pressHome()
+        }
+    }
+
+    // "set " is reserved: it becomes the field chip and lists only settings pages
+    @Test
+    fun setAliasOpensWifiSettings() {
+        try {
+            type("set wifi")
+            assertNotNull("chip not shown", device.wait(Until.findObject(By.text("Settings")), TIMEOUT))
+            assertNotNull("page not shown", device.wait(Until.findObject(By.text("Wi-Fi")), TIMEOUT))
+            shell("input keyevent KEYCODE_ENTER")
+            assertTrue("overlay still open", device.wait(Until.gone(panel), TIMEOUT))
+            assertTrue("Settings not opened", device.wait(Until.hasObject(By.pkg("com.android.settings")), TIMEOUT))
+        } finally {
+            device.pressHome()
+        }
+    }
+
+    // Android 10+: the Internet panel over the current app
+    @Test
+    fun toggleAliasOpensInternetPanel() {
+        try {
+            type("toggle internet")
+            assertNotNull("toggle not shown", device.wait(Until.findObject(By.text("Internet")), TIMEOUT))
+            shell("input keyevent KEYCODE_ENTER")
+            assertTrue("overlay still open", device.wait(Until.gone(panel), TIMEOUT))
+            assertTrue("panel not opened", device.wait(Until.hasObject(By.pkg("com.android.settings")), TIMEOUT))
+        } finally {
+            device.pressBack()
+            device.pressHome()
+        }
+    }
+
+    @Test
+    fun infoAliasOpensAppInfo() {
+        try {
+            type("info powerline")
+            assertNotNull("App info not shown", device.wait(Until.findObject(By.text("App info")), TIMEOUT))
+            shell("input keyevent KEYCODE_ENTER")
+            assertTrue("overlay still open", device.wait(Until.gone(panel), TIMEOUT))
+            // HyperOS shows App info in its Security app
+            val appInfo = By.pkg(Pattern.compile("com\\.android\\.settings|com\\.miui\\.securitycenter"))
+            assertTrue("App info not opened", device.wait(Until.hasObject(appInfo), TIMEOUT))
+        } finally {
             device.pressHome()
         }
     }

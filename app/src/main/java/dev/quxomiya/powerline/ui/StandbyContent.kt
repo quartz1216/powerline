@@ -29,7 +29,6 @@ import dev.quxomiya.powerline.ui.components.AppTile
 import dev.quxomiya.powerline.search.AliasChip
 import dev.quxomiya.powerline.ui.components.AppIcon
 import dev.quxomiya.powerline.ui.theme.PanelItemInset
-import dev.quxomiya.powerline.ui.theme.PowerlineIcons
 
 // Empty-query state of the overlay: feature chips, recent apps row, divider, all apps by name.
 // Chips and apps can each be empty (switched off in Built-in); then their part is left out.
@@ -132,7 +131,7 @@ private fun FeatureChips(chips: List<AliasChip>, selectedChip: Int?, onChipClick
                         AppIcon(drawable = appIcon, size = AssistChipDefaults.IconSize)
                     } else {
                         Icon(
-                            imageVector = if (chip.isShare) PowerlineIcons.Share else PowerlineIcons.Search,
+                            imageVector = chip.vectorIcon,
                             contentDescription = null,
                             modifier = Modifier.size(AssistChipDefaults.IconSize)
                         )

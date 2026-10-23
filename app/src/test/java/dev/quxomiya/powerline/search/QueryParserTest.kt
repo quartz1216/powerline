@@ -125,4 +125,35 @@ class QueryParserTest {
         targets = listOf(claude)
         assertEquals(claude, live.parse("cl hi").shareTarget)
     }
+
+    // --- Reserved aliases ---
+
+    private val setEngine = SearchEngine("set_engine", "Set", "set", "https://example.com/?q=%s")
+    private val withSystem = QueryParser({ PowerlineDefaults.SEARCH_ENGINES + setEngine }, { emptyList() }, { SystemAlias.entries })
+
+    @Test
+    fun reservedAliasSelectsSystemKind() {
+        val request = withSystem.parse("SET  Wi fi")
+        assertTrue(request.isAlias)
+        assertEquals(SystemAlias.SET, request.system)
+        assertEquals("Wi fi", request.aliasQuery)
+        assertEquals(SystemAlias.INFO, withSystem.parse("info chrome").system)
+        assertEquals("", withSystem.parse("media ").aliasQuery)
+        assertEquals("", withSystem.splitAlias("toggle ")!!.second)
+    }
+
+    // An engine stored with a reserved alias (from before it was reserved) never wins
+    @Test
+    fun reservedAliasBeatsUserAlias() {
+        val request = withSystem.parse("set x")
+        assertEquals(SystemAlias.SET, request.system)
+        assertNull(request.engine)
+    }
+
+    @Test
+    fun reservedAliasNeedsTheSpaceAndSystemOn() {
+        assertFalse(withSystem.parse("settings").isAlias)
+        assertFalse(withSystem.parse("set").isAlias)
+        assertNull(parser.parse("set wifi").system)
+    }
 }

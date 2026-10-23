@@ -148,6 +148,9 @@ class SearchSettingsRepositoryTest {
         assertNotNull(SearchSettingsValidator.alias("cl", used, required = true))
         assertNotNull(SearchSettingsValidator.alias(" YT ", used, required = true))
         assertNull(SearchSettingsValidator.alias("gh", used, required = true))
+        // Reserved for System
+        assertNotNull(SearchSettingsValidator.alias("set", used, required = true))
+        assertNotNull(SearchSettingsValidator.alias(" INFO ", used, required = true))
     }
 
     @Test

@@ -166,11 +166,7 @@ fun CommandBar(
             },
         placeholder = {
             Text(
-                when {
-                    aliasChip == null -> "Type to Search..."
-                    aliasChip.isShare -> "Share to ${aliasChip.name}"
-                    else -> "Search ${aliasChip.name}"
-                },
+                aliasChip?.placeholder ?: "Type to Search...",
                 style = MaterialTheme.typography.titleLarge
             )
         },
@@ -229,7 +225,7 @@ private fun FieldAliasChip(chip: AliasChip, modifier: Modifier = Modifier) {
                 AppIcon(drawable = icon, size = AssistChipDefaults.IconSize)
             } else {
                 Icon(
-                    imageVector = if (chip.isShare) PowerlineIcons.Share else PowerlineIcons.Search,
+                    imageVector = chip.vectorIcon,
                     contentDescription = null,
                     modifier = Modifier.size(AssistChipDefaults.IconSize)
                 )

@@ -1,16 +1,26 @@
 package dev.quxomiya.powerline.search.providers
 
 import android.content.Context
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.ResolveInfo
 import android.graphics.drawable.ColorDrawable
+import android.provider.Settings
+import android.view.KeyEvent
 import androidx.test.core.app.ApplicationProvider
 import dev.quxomiya.powerline.data.PowerlineDefaults
 import dev.quxomiya.powerline.domain.models.AppInfo
 import dev.quxomiya.powerline.search.AvailableEngine
+import dev.quxomiya.powerline.search.AvailableSystemCommand
+import dev.quxomiya.powerline.search.MatchKey
 import dev.quxomiya.powerline.search.IndexedApp
 import dev.quxomiya.powerline.search.QueryParser
 import dev.quxomiya.powerline.search.SearchAction
 import dev.quxomiya.powerline.search.SearchRanker
 import dev.quxomiya.powerline.search.ShareTarget
+import dev.quxomiya.powerline.search.SystemAlias
+import dev.quxomiya.powerline.search.SystemCommands
+import dev.quxomiya.powerline.search.availableSystemCommands
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -19,6 +29,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -182,6 +193,70 @@ class ProvidersTest {
         assertEquals("Share to Claude", item.subtitle)
         assertEquals(0, runBlocking { ShareProvider().search(shareParser.parse("cl "), context) }.size)
         assertEquals(0, runBlocking { WebProvider(engines).search(shareParser.parse("cl hi"), context) }.size)
+    }
+
+    // --- System ---
+
+    private val systemParser = QueryParser({ PowerlineDefaults.SEARCH_ENGINES }, { emptyList() }, { SystemAlias.entries })
+    private val commands = MutableStateFlow(
+        SystemCommands.ALL.map { command ->
+            AvailableSystemCommand(command, (listOf(command.title) + command.keys).mapNotNull(MatchKey::of))
+        }
+    )
+
+    private fun system(query: String) =
+        runBlocking { SystemProvider(commands, apps).search(systemParser.parse(query), context) }
+
+    @Test
+    fun systemPlainQueryMixesPagesAndToggles() {
+        val wifi = system("wifi").filter { it.title == "Wi-Fi" }
+        assertEquals(setOf("Settings", "Toggle"), wifi.map { it.subtitle }.toSet())
+        assertTrue(wifi.all { it.score == SearchRanker.EXACT })
+        assertTrue(system("chrome").isEmpty())
+    }
+
+    @Test
+    fun systemAliasListsOnlyItsKind() {
+        assertTrue(system("set wi").all { it.subtitle == "Settings" })
+        assertEquals(listOf("Wi-Fi"), system("toggle wifi").map { it.title })
+        // Before anything is typed, the whole kind
+        assertEquals(SystemCommands.ALL.count { it.kind == SystemAlias.MEDIA }, system("media ").size)
+        assertEquals(SearchAction.MediaKey(KeyEvent.KEYCODE_MEDIA_NEXT), system("media next").single().action)
+    }
+
+    @Test
+    fun infoAliasOpensAppInfo() {
+        val item = system("info chr").single()
+        assertEquals("Chrome", item.title)
+        assertEquals(
+            SearchAction.OpenSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:com.android.chrome"),
+            item.action
+        )
+        assertEquals(0, system("info ").size)
+    }
+
+    @Test
+    fun systemSilentForOtherAliases() {
+        assertEquals(0, system("yt wifi").size)
+    }
+
+    // Robolectric resolves no settings page until one is registered; media keys need nothing
+    @Test
+    fun onlyResolvingCommandsAreAvailable() {
+        val kinds = context.availableSystemCommands().map { it.command.kind }.toSet()
+        assertEquals(setOf(SystemAlias.MEDIA), kinds)
+
+        val settings = ResolveInfo().apply {
+            activityInfo = ActivityInfo().apply {
+                packageName = "com.android.settings"
+                name = "Wifi"
+            }
+        }
+        shadowOf(context.packageManager).addResolveInfoForIntent(Intent(Settings.ACTION_WIFI_SETTINGS), settings)
+        val wifi = context.availableSystemCommands().filter { it.command.title == "Wi-Fi" }
+        // The page, and the toggle falling back to it (no Wi-Fi panel here)
+        assertEquals(listOf(SystemAlias.SET, SystemAlias.TOGGLE), wifi.map { it.command.kind })
+        assertEquals(SearchAction.OpenSettings(Settings.ACTION_WIFI_SETTINGS), wifi.last().command.action)
     }
 
     private fun indexed(label: String, packageName: String, className: String, aliases: List<String> = emptyList()) =

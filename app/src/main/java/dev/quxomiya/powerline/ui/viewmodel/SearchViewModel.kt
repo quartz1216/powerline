@@ -16,10 +16,12 @@ import dev.quxomiya.powerline.search.RankingSignals
 import dev.quxomiya.powerline.search.SearchItem
 import dev.quxomiya.powerline.search.SearchPipeline
 import dev.quxomiya.powerline.search.SearchUiState
+import dev.quxomiya.powerline.search.SystemAlias
 import dev.quxomiya.powerline.search.providers.AppsProvider
 import dev.quxomiya.powerline.search.providers.BookmarksProvider
 import dev.quxomiya.powerline.search.providers.CalculatorProvider
 import dev.quxomiya.powerline.search.providers.ShareProvider
+import dev.quxomiya.powerline.search.providers.SystemProvider
 import dev.quxomiya.powerline.search.providers.WebProvider
 import dev.quxomiya.powerline.search.providers.toSearchItem
 import kotlinx.coroutines.Dispatchers
@@ -51,13 +53,19 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
     private val _recentApps = MutableStateFlow<List<AppInfo>>(emptyList())
     val recentApps: StateFlow<List<AppInfo>> = _recentApps.asStateFlow()
 
-    // Aliased search engines by name, then share targets (only the active ones reach AppIndex)
+    // Aliased search engines by name, then share targets (only the active ones reach AppIndex),
+    // then the reserved aliases while System is on
     private val aliasChips: StateFlow<List<AliasChip>> =
-        combine(appIndex.availableEngines, appIndex.availableShareTargets) { engines, targets ->
+        combine(
+            appIndex.availableEngines,
+            appIndex.availableShareTargets,
+            searchSettings.disabledBuiltIns
+        ) { engines, targets, disabled ->
             engines.filter { !it.engine.alias.isNullOrBlank() }
                 .sortedBy { it.engine.name.lowercase() }
                 .map { AliasChip.of(it.engine, it.icon) } +
-                targets.map { AliasChip.of(it.target, it.icon) }
+                targets.map { AliasChip.of(it.target, it.icon) } +
+                if (BuiltIn.SYSTEM in disabled) emptyList() else SystemAlias.entries.map { AliasChip.of(it) }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     // Standby chips: the alias chips, none at all with Chips off
@@ -74,7 +82,11 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
         .map { BuiltIn.HOME !in it }
         .stateIn(viewModelScope, SharingStarted.Eagerly, searchSettings.isEnabled(BuiltIn.HOME))
 
-    private val parser = QueryParser({ searchSettings.activeEngines.value }, { searchSettings.activeShareTargets.value })
+    private val parser = QueryParser(
+        { searchSettings.activeEngines.value },
+        { searchSettings.activeShareTargets.value },
+        { if (searchSettings.isEnabled(BuiltIn.SYSTEM)) SystemAlias.entries else emptyList() }
+    )
 
     private val pipeline = SearchPipeline(
         context = application,
@@ -82,6 +94,7 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
             listOf(
                 BookmarksProvider({ searchSettings.bookmarks.value }, appIndex.apps),
                 AppsProvider(appIndex.apps) { searchSettings.showPackageName.value },
+                SystemProvider(appIndex.systemCommands, appIndex.apps),
                 CalculatorProvider(),
                 WebProvider(appIndex.availableEngines),
                 ShareProvider(appIndex.availableShareTargets)
@@ -147,7 +160,9 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
     private fun setQuery(newQuery: String, debounce: Boolean) {
         val split = parser.splitAlias(newQuery)
         val chip = split?.first?.let { request ->
-            val chip = request.shareTarget?.let { AliasChip.of(it, null) } ?: AliasChip.of(request.engine!!, null)
+            val chip = request.system?.let { AliasChip.of(it) }
+                ?: request.shareTarget?.let { AliasChip.of(it, null) }
+                ?: AliasChip.of(request.engine!!, null)
             // Without its icon until AppIndex has reloaded an alias just added in settings
             aliasChips.value.find { it.id == chip.id } ?: chip
         }

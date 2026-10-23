@@ -45,10 +45,10 @@ data class IndexedApp(
     }
 }
 
-// Launchable apps (standby grid, AppsProvider), and the search engines and share targets with
-// their icons (chips, WebProvider, ShareProvider). Loaded once, then reloaded once package events
-// settle (an app store updating many apps reloads once); engines and share targets also whenever
-// settings edit them.
+// Launchable apps (standby grid, AppsProvider), the search engines and share targets with
+// their icons (chips, WebProvider, ShareProvider), and the system commands (SystemProvider).
+// Loaded once, then reloaded once package events settle (an app store updating many apps reloads
+// once); engines and share targets also whenever settings edit them.
 class AppIndex(
     private val context: Context,
     private val scope: CoroutineScope,
@@ -66,6 +66,10 @@ class AppIndex(
     // Targets whose app is installed
     private val _shareTargets = MutableStateFlow<List<AvailableShareTarget>>(emptyList())
     val availableShareTargets: StateFlow<List<AvailableShareTarget>> = _shareTargets.asStateFlow()
+
+    // System commands this device can run (SystemProvider)
+    private val _systemCommands = MutableStateFlow<List<AvailableSystemCommand>>(emptyList())
+    val systemCommands: StateFlow<List<AvailableSystemCommand>> = _systemCommands.asStateFlow()
 
     // Absent only in test environments; the index then never auto-reloads
     private val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
@@ -103,6 +107,8 @@ class AppIndex(
             // Load time and reload count (ROADMAP §6); read by scripts/measure.sh
             Log.i(TAG, "Indexed ${_apps.value.size} apps in ${SystemClock.uptimeMillis() - start} ms")
             loadChips(engines.value, shareTargets.value)
+            // Settings pages can come and go with a system update, which is a package event too
+            _systemCommands.value = withContext(Dispatchers.IO) { context.availableSystemCommands() }
         }
     }
 

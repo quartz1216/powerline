@@ -2,10 +2,12 @@ package dev.quxomiya.powerline.search
 
 import java.text.Normalizer
 
-// Engines and share targets are read on every parse, so edits in settings apply at once
+// Engines, share targets and the reserved aliases (none while System is off) are read on every
+// parse, so edits in settings apply at once
 class QueryParser(
     private val engines: () -> List<SearchEngine>,
-    private val shareTargets: () -> List<ShareTarget>
+    private val shareTargets: () -> List<ShareTarget>,
+    private val systemAliases: () -> List<SystemAlias> = { emptyList() }
 ) {
 
     private val whitespace = Regex("\\s+")
@@ -21,11 +23,14 @@ class QueryParser(
 
         fun matches(alias: String?) = !alias.isNullOrBlank() && lowerLeading.startsWith("${alias.lowercase()} ")
 
+        // A reserved alias comes before every other (settings refuse them as user aliases)
+        val system = systemAliases().find { matches(it.alias) }
         // The longest alias wins, so "ytm lofi" is never read as "yt" + "m lofi"
         val engine = engines().filter { matches(it.alias) }.maxByOrNull { it.alias!!.length }
+            ?.takeIf { system == null }
         val shareTarget = shareTargets().filter { matches(it.alias) }.maxByOrNull { it.alias.length }
-            ?.takeIf { engine == null || it.alias.length > engine.alias!!.length }
-        val alias = shareTarget?.alias ?: engine?.alias
+            ?.takeIf { system == null && (engine == null || it.alias.length > engine.alias!!.length) }
+        val alias = system?.alias ?: shareTarget?.alias ?: engine?.alias
 
         return SearchRequest(
             text = text,
@@ -33,6 +38,7 @@ class QueryParser(
             tokens = if (normalized.isEmpty()) emptyList() else normalized.split(' '),
             engine = engine.takeIf { shareTarget == null },
             shareTarget = shareTarget,
+            system = system,
             aliasQuery = alias?.let { leading.substring(it.length + 1).trim() } ?: ""
         )
     }
