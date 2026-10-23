@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -87,18 +88,19 @@ fun StatusScreen() {
                         batteryUnrestricted,
                         openFunction = openFunction,
                         onOpenFunction = { openFunction = it },
-                        modifier = Modifier.weight(1f).fillMaxHeight()
+                        modifier = Modifier.weight(3f).fillMaxHeight()
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     val details = openFunction
                     if (details == null) {
-                        LogoPane(isActive, Modifier.weight(1f).fillMaxHeight())
+                        LogoPane(isActive, Modifier.weight(7f).fillMaxHeight())
                     } else {
                         DetailsPane(
                             details,
                             closeIcon = PowerlineIcons.Close,
                             onClose = { openFunction = null },
-                            modifier = Modifier.weight(1f).fillMaxHeight()
+                            card = false,
+                            modifier = Modifier.weight(7f).fillMaxHeight()
                         )
                     }
                 }
@@ -387,19 +389,20 @@ private fun PermissionChip(
     )
 }
 
-// The opened function's settings, in the same card as Settings. `closeIcon`: Close where they
-// replace the logo (landscape), ArrowBack where they replace Settings (portrait).
+// The opened function's settings. In landscape they replace the logo: Close, and no card, like
+// the logo. In portrait they replace Settings: ArrowBack, in the same card.
 @Composable
 private fun DetailsPane(
     function: BuiltIn,
     closeIcon: ImageVector,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    card: Boolean = true
 ) {
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        color = if (card) MaterialTheme.colorScheme.surfaceContainerLow else Color.Transparent
     ) {
         Column(
             modifier = Modifier
