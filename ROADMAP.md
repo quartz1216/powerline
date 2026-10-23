@@ -269,3 +269,29 @@ Device tests: 23 / 24 pass, 1 skipped (`builtInAliasFindsDialer`: the tablet has
 | 3 | ~~Simplify `SearchPipeline` timeouts after Phase 3 timings?~~ | **Kept** (Phase 3): the overhead is ~0.15 ms per query |
 | 4 | ~~Android Auto Backup included launch history and favorites. Keep, or exclude?~~ | **Decided 2026-10-23:** back up only the search settings (Built-in switches, Web search entries, Share entries, Advanced). History and favorites moved to `powerline_user_data`, which is not backed up. Done. |
 | 5 | ~~Do Phase 5 (toolchain) in this roadmap or separately?~~ | **Done in this roadmap** (2026-10-23) |
+
+---
+
+## 8. Next: System settings shortcuts (planned, not started)
+
+Decided 2026-10-23. Powerline is meant as a PowerToys Command Palette for Android; the main thing it lacks next to the PC ones is reaching system settings. Only what needs **no new permission and no wider use of the accessibility service** is in scope.
+
+### In scope
+
+- [ ] **Settings pages by name**: a new provider that matches queries such as "wifi", "bluetooth", "display", "battery", "sound", "storage", "location", "notifications", "accessibility", "developer", "language", "date", "about" and opens the page with its `Settings.ACTION_*` intent. Also a candidate: "info <app>" for the app's App info page (`ACTION_APPLICATION_DETAILS_SETTINGS`), which went away with the long-press menu.
+- [ ] **Settings panels** (Android 10+): Internet connectivity, volume and NFC as the small panel over the current app (`Settings.Panel.*`), where it exists; the full page otherwise.
+- [ ] Results show only entries whose intent resolves on the device: OEMs (HyperOS especially) drop or rename pages.
+- [ ] A Built-in switch for the new section, like Apps / Calculator / Web search / Share (settings stay limited to Built-in switches; AGENTS.md).
+- [ ] Optional, same rule (no new permission): media play/pause/next, volume up/down, flashlight, timers and alarms (`AlarmClock`; `SET_ALARM` is granted at install without asking).
+
+### Out of scope
+
+- Power menu, lock screen, screenshot, notification shade, quick settings, recents, split screen. They would need `performGlobalAction()` on the accessibility service, which AGENTS.md keeps for Alt+Space only, and would widen what the Play declaration and the in-app disclosure have to cover. Users reach them through system shortcuts anyway, as on a PC.
+- Anything needing a new permission: brightness (`WRITE_SETTINGS`), Do Not Disturb (notification policy access), contacts / calendar / file search.
+- Not possible for a regular app: shutting down or restarting directly, switching Wi-Fi or Bluetooth on or off directly (Android 10+); the panels above stand in for the latter.
+
+### To check before building
+
+- Package visibility: whether `resolveActivity` sees the Settings app's activities with the current `<queries>`, or whether a `<queries>` entry per action is needed.
+- Matching: English keys plus the localized page titles? (UI is English; the device language can differ.)
+- Ranking against apps: "settings" should still find the Settings app first.
