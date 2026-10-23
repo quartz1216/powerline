@@ -10,10 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,6 +41,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import dev.quxomiya.powerline.search.AliasChip
+import dev.quxomiya.powerline.ui.theme.PowerlineIcons
 import kotlinx.coroutines.delay
 
 private const val FOCUS_ATTEMPTS = 5
@@ -183,7 +180,7 @@ fun CommandBar(
                 FieldAliasChip(aliasChip, modifier = Modifier.padding(start = 12.dp, end = 4.dp))
             } else {
                 Icon(
-                    Icons.Default.Search,
+                    PowerlineIcons.Search,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -192,7 +189,7 @@ fun CommandBar(
         trailingIcon = {
             if (query.isNotEmpty() || aliasChip != null) {
                 IconButton(onClick = onClear) {
-                    Icon(Icons.Default.Close, contentDescription = "Clear")
+                    Icon(PowerlineIcons.Close, contentDescription = "Clear")
                 }
             }
         },
@@ -201,7 +198,7 @@ fun CommandBar(
             // IME_FLAG_FORCE_ASCII until the user switches (see asciiRequested). Off in Advanced:
             // the IME opens in its own mode.
             keyboardType = if (asciiRequested) KeyboardType.Ascii else KeyboardType.Text,
-            autoCorrect = false,
+            autoCorrectEnabled = false,
             imeAction = ImeAction.Go
         ),
         keyboardActions = KeyboardActions(onGo = { onEnter() }),
@@ -232,7 +229,7 @@ private fun FieldAliasChip(chip: AliasChip, modifier: Modifier = Modifier) {
                 AppIcon(drawable = icon, size = AssistChipDefaults.IconSize)
             } else {
                 Icon(
-                    imageVector = if (chip.isShare) Icons.Default.Share else Icons.Default.Search,
+                    imageVector = if (chip.isShare) PowerlineIcons.Share else PowerlineIcons.Search,
                     contentDescription = null,
                     modifier = Modifier.size(AssistChipDefaults.IconSize)
                 )

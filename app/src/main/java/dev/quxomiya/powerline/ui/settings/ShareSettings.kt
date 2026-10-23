@@ -14,9 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -40,6 +37,7 @@ import dev.quxomiya.powerline.data.SearchSettingsValidator
 import dev.quxomiya.powerline.search.ShareTarget
 import dev.quxomiya.powerline.search.shareTargetIcon
 import dev.quxomiya.powerline.ui.components.AppIcon
+import dev.quxomiya.powerline.ui.theme.PowerlineIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -89,7 +87,7 @@ fun ShareSettings() {
 private fun ShareDialogRow() {
     EntryRow(
         icon = null,
-        fallbackIcon = Icons.Default.Share,
+        fallbackIcon = PowerlineIcons.Share,
         title = "Share dialog  ·  default",
         subtitle = "Android share sheet"
     )
@@ -111,7 +109,7 @@ private fun ShareTargetRow(target: ShareTarget, onClick: () -> Unit) {
     }
     EntryRow(
         icon = icon,
-        fallbackIcon = Icons.Default.Share,
+        fallbackIcon = PowerlineIcons.Share,
         title = "${target.name}  ·  ${target.alias}",
         subtitle = app ?: "Not installed",
         subtitleIsError = app == null,

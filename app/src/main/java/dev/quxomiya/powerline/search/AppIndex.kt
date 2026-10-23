@@ -7,7 +7,6 @@ import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.graphics.drawable.Drawable
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -15,6 +14,7 @@ import android.os.UserHandle
 import android.util.Log
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.net.toUri
 import dev.quxomiya.powerline.data.PowerlineDefaults
 import dev.quxomiya.powerline.domain.models.AppInfo
 import kotlinx.coroutines.CoroutineScope
@@ -176,7 +176,7 @@ fun Context.shareTargetIcon(target: ShareTarget): Drawable? = try {
 // to choose (no default set).
 private fun Context.urlHandler(url: String): ResolveInfo? {
     val pm = packageManager
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+    val intent = Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
     return try {
         val handler = pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY) ?: return null
         // When there is no default, resolveActivity returns the chooser, which is not

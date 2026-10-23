@@ -1,14 +1,13 @@
 package dev.quxomiya.powerline.search.providers
 
 import android.content.Context
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Share
 import dev.quxomiya.powerline.search.AvailableShareTarget
 import dev.quxomiya.powerline.search.ResultSection
 import dev.quxomiya.powerline.search.SearchAction
 import dev.quxomiya.powerline.search.SearchItem
 import dev.quxomiya.powerline.search.SearchProvider
 import dev.quxomiya.powerline.search.SearchRequest
+import dev.quxomiya.powerline.ui.theme.PowerlineIcons
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -19,7 +18,7 @@ class ShareProvider(
 ) : SearchProvider {
     override val id = "share"
     override val priority = 10
-    private val icon = Icons.Default.Share
+    private val icon = PowerlineIcons.Share
     override val section = ResultSection.SHARE
 
     override suspend fun search(request: SearchRequest, context: Context): List<SearchItem> {

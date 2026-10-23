@@ -2,6 +2,7 @@ package dev.quxomiya.powerline.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import dev.quxomiya.powerline.search.BuiltIn
 import dev.quxomiya.powerline.search.SearchEngine
 import dev.quxomiya.powerline.search.ShareTarget
@@ -66,14 +67,14 @@ class SearchSettingsRepository(context: Context) {
     fun setEngines(engines: List<SearchEngine>) {
         _engines.value = engines
         refreshActive()
-        prefs.edit().putString(KEY_ENGINES, StoredJson.ofEngines(engines)).apply()
+        prefs.edit { putString(KEY_ENGINES, StoredJson.ofEngines(engines)) }
     }
 
     // Back to PowerlineDefaults.SEARCH_ENGINES, including any built-in the user deleted
     fun resetEngines() {
         _engines.value = PowerlineDefaults.SEARCH_ENGINES
         refreshActive()
-        prefs.edit().remove(KEY_ENGINES).apply()
+        prefs.edit { remove(KEY_ENGINES) }
     }
 
     fun isEnabled(builtIn: BuiltIn): Boolean = builtIn !in _disabledBuiltIns.value
@@ -81,7 +82,7 @@ class SearchSettingsRepository(context: Context) {
     fun setEnabled(builtIn: BuiltIn, enabled: Boolean) {
         _disabledBuiltIns.value = if (enabled) _disabledBuiltIns.value - builtIn else _disabledBuiltIns.value + builtIn
         refreshActive()
-        prefs.edit().putBoolean(builtIn.key, enabled).apply()
+        prefs.edit { putBoolean(builtIn.key, enabled) }
     }
 
     private fun readDisabledBuiltIns(): Set<BuiltIn> =
@@ -89,14 +90,14 @@ class SearchSettingsRepository(context: Context) {
 
     fun setShowPackageName(show: Boolean) {
         _showPackageName.value = show
-        prefs.edit().putBoolean(KEY_SHOW_PACKAGE_NAME, show).apply()
+        prefs.edit { putBoolean(KEY_SHOW_PACKAGE_NAME, show) }
     }
 
     private fun readShowPackageName(): Boolean = prefs.getBoolean(KEY_SHOW_PACKAGE_NAME, true)
 
     fun setForceAsciiInput(force: Boolean) {
         _forceAsciiInput.value = force
-        prefs.edit().putBoolean(KEY_FORCE_ASCII_INPUT, force).apply()
+        prefs.edit { putBoolean(KEY_FORCE_ASCII_INPUT, force) }
     }
 
     private fun readForceAsciiInput(): Boolean = prefs.getBoolean(KEY_FORCE_ASCII_INPUT, true)
@@ -104,7 +105,7 @@ class SearchSettingsRepository(context: Context) {
     fun setShareTargets(targets: List<ShareTarget>) {
         _shareTargets.value = targets
         refreshActive()
-        prefs.edit().putString(KEY_SHARE_TARGETS, StoredJson.ofShareTargets(targets)).apply()
+        prefs.edit { putString(KEY_SHARE_TARGETS, StoredJson.ofShareTargets(targets)) }
     }
 
     // Unset means the built-in engines; unreadable data falls back to them too

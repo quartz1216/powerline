@@ -18,8 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +37,7 @@ import dev.quxomiya.powerline.search.SearchItem
 import dev.quxomiya.powerline.ui.components.CommandBar
 import dev.quxomiya.powerline.ui.components.ResultItem
 import dev.quxomiya.powerline.ui.theme.PanelItemInset
+import dev.quxomiya.powerline.ui.theme.PowerlineIcons
 import dev.quxomiya.powerline.ui.viewmodel.SearchViewModel
 
 private val PanelMaxWidth = 720.dp
@@ -189,7 +188,7 @@ fun SearchScreen(
                         // Opens the status screen
                         IconButton(onClick = onInfoClick) {
                             Icon(
-                                Icons.Outlined.Info,
+                                PowerlineIcons.Info,
                                 contentDescription = "Powerline status",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )

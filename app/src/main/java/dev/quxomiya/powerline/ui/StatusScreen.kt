@@ -3,16 +3,12 @@ package dev.quxomiya.powerline.ui
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,15 +22,16 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
 import androidx.core.graphics.drawable.toBitmap
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.quxomiya.powerline.data.PowerlineDefaults
 import dev.quxomiya.powerline.data.SearchSettingsRepository
 import dev.quxomiya.powerline.search.BuiltIn
@@ -43,6 +40,7 @@ import dev.quxomiya.powerline.ui.settings.AdvancedSettings
 import dev.quxomiya.powerline.ui.settings.BuiltInSettings
 import dev.quxomiya.powerline.ui.settings.ShareSettings
 import dev.quxomiya.powerline.ui.settings.WebSearchSettings
+import dev.quxomiya.powerline.ui.theme.PowerlineIcons
 
 // Two panes: Logo (title, icon, status) and Settings. Side by side in landscape; stacked in portrait,
 // where the logo collapses as the settings scroll.
@@ -280,7 +278,7 @@ private fun SettingsPane(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 TextButton(
-                    onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PowerlineDefaults.PRIVACY_POLICY_URL))) },
+                    onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, PowerlineDefaults.PRIVACY_POLICY_URL.toUri())) },
                     contentPadding = PaddingValues(0.dp)
                 ) {
                     Text("Privacy policy")
@@ -301,7 +299,7 @@ private fun PermissionChip(
         label = { Text(label) },
         leadingIcon = {
             Icon(
-                if (isGranted) Icons.Default.Check else Icons.Default.Close,
+                if (isGranted) PowerlineIcons.Check else PowerlineIcons.Close,
                 contentDescription = if (isGranted) "Granted" else "Not granted",
                 tint = if (isGranted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(AssistChipDefaults.IconSize)

@@ -14,9 +14,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed as rowItemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -32,6 +29,7 @@ import dev.quxomiya.powerline.ui.components.AppTile
 import dev.quxomiya.powerline.search.AliasChip
 import dev.quxomiya.powerline.ui.components.AppIcon
 import dev.quxomiya.powerline.ui.theme.PanelItemInset
+import dev.quxomiya.powerline.ui.theme.PowerlineIcons
 
 // Empty-query state of the overlay: feature chips, recent apps row, divider, all apps by name.
 // Chips and apps can each be empty (switched off in Built-in); then their part is left out.
@@ -134,7 +132,7 @@ private fun FeatureChips(chips: List<AliasChip>, selectedChip: Int?, onChipClick
                         AppIcon(drawable = appIcon, size = AssistChipDefaults.IconSize)
                     } else {
                         Icon(
-                            imageVector = if (chip.isShare) Icons.Default.Share else Icons.Default.Search,
+                            imageVector = if (chip.isShare) PowerlineIcons.Share else PowerlineIcons.Search,
                             contentDescription = null,
                             modifier = Modifier.size(AssistChipDefaults.IconSize)
                         )

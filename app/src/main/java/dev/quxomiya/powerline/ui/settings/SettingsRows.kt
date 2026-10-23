@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -30,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.quxomiya.powerline.ui.components.AppIcon
+import dev.quxomiya.powerline.ui.theme.PowerlineIcons
 
 // Dialog state: nothing open, a new entry, or the entry at `index`
 internal sealed interface Editing {
@@ -68,7 +67,7 @@ internal fun ButtonRow(content: @Composable () -> Unit) {
 @Composable
 internal fun AddButton(label: String, onClick: () -> Unit) {
     TextButton(onClick = onClick) {
-        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+        Icon(PowerlineIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(4.dp))
         Text(label)
     }

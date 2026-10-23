@@ -8,10 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +29,7 @@ import dev.quxomiya.powerline.data.SearchSettingsRepository
 import dev.quxomiya.powerline.data.SearchSettingsValidator
 import dev.quxomiya.powerline.search.SearchEngine
 import dev.quxomiya.powerline.search.engineIcon
+import dev.quxomiya.powerline.ui.theme.PowerlineIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -116,7 +113,7 @@ private fun EngineRow(engine: SearchEngine, isDefault: Boolean, onClick: () -> U
     }
     EntryRow(
         icon = icon,
-        fallbackIcon = Icons.Default.Search,
+        fallbackIcon = PowerlineIcons.Search,
         title = listOfNotNull(engine.name, engine.alias?.takeIf { it.isNotBlank() }, "default".takeIf { isDefault })
             .joinToString("  ·  "),
         subtitle = engine.url,

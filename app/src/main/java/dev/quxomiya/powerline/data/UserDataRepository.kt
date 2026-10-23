@@ -2,6 +2,7 @@ package dev.quxomiya.powerline.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import kotlin.math.pow
 
 // Stores the launch history. The search settings live in SearchSettingsRepository;
@@ -29,7 +30,7 @@ class UserDataRepository(context: Context) {
         val updated = (listOf(HistoryItem(packageName, className, timestamp)) + getHistory())
             .take(PowerlineDefaults.MAX_HISTORY_ITEMS)
         history = updated
-        prefs.edit().putString(KEY_HISTORY, StoredJson.ofHistory(updated)).apply()
+        prefs.edit { putString(KEY_HISTORY, StoredJson.ofHistory(updated)) }
     }
 
     // Package name -> sum over its launches of 0.5^(age / half-life); a launch just now counts 1
