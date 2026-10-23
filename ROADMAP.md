@@ -291,6 +291,11 @@ Decided 2026-10-23. Powerline is meant as a PowerToys Command Palette for Androi
 
 Every item keeps to: **no new permission and no wider use of the accessibility service**. A new feature gets a Built-in switch like Apps / Calculator / Web search / Share (AGENTS.md: the only settings are the search settings).
 
+### 8.0 Settings layout (done)
+
+- [x] "Built-in" is now "Functions": one row per function with its state, opening that function's Details (its switch, what it does, and its own settings: package names for Apps, the engine list for Web search, the share targets for Share). Bookmarks and the other new functions get a row each instead of lengthening the settings list.
+- [x] Landscape: Settings on the left, Logo on the right, which turns into the Details of the opened function (Close returns to the logo). Portrait: the Details take the place of Settings below the logo (Back returns).
+
 ### 8.1 Android settings
 
 - [ ] A provider that matches "wifi", "bluetooth", "display", "battery", "sound", "storage", "location", "notifications", "accessibility", "developer", "language", "date", "about" and so on, and opens the page with its `Settings.ACTION_*` intent.

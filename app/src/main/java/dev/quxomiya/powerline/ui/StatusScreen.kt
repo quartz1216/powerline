@@ -5,17 +5,20 @@ import android.content.Context
 import android.content.Intent
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -33,17 +36,16 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.quxomiya.powerline.data.PowerlineDefaults
-import dev.quxomiya.powerline.data.SearchSettingsRepository
 import dev.quxomiya.powerline.search.BuiltIn
 import dev.quxomiya.powerline.services.PowerlineAccessibilityService
 import dev.quxomiya.powerline.ui.settings.AdvancedSettings
-import dev.quxomiya.powerline.ui.settings.BuiltInSettings
-import dev.quxomiya.powerline.ui.settings.ShareSettings
-import dev.quxomiya.powerline.ui.settings.WebSearchSettings
+import dev.quxomiya.powerline.ui.settings.FunctionDetails
+import dev.quxomiya.powerline.ui.settings.FunctionList
 import dev.quxomiya.powerline.ui.theme.PowerlineIcons
 
-// Two panes: Logo (title, icon, status) and Settings. Side by side in landscape; stacked in portrait,
-// where the logo collapses as the settings scroll.
+// Settings, and Logo (title, icon, status) or the Details of the function opened in Settings.
+// Landscape: Settings on the left, Logo or Details on the right. Portrait: Logo above, collapsing
+// as the pane below scrolls; Details take the place of Settings while a function is open.
 @Composable
 fun StatusScreen() {
     val context = LocalContext.current
@@ -68,6 +70,10 @@ fun StatusScreen() {
 
     val isActive = accessibilityGranted && batteryUnrestricted
 
+    // The function whose details are shown; Back closes them
+    var openFunction by rememberSaveable { mutableStateOf<BuiltIn?>(null) }
+    BackHandler(enabled = openFunction != null) { openFunction = null }
+
     Surface(modifier = Modifier.fillMaxSize()) {
         BoxWithConstraints(
             modifier = Modifier
@@ -76,9 +82,25 @@ fun StatusScreen() {
         ) {
             if (maxWidth > maxHeight) {
                 Row(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-                    LogoPane(isActive, Modifier.weight(1f).fillMaxHeight())
+                    SettingsPane(
+                        accessibilityGranted,
+                        batteryUnrestricted,
+                        openFunction = openFunction,
+                        onOpenFunction = { openFunction = it },
+                        modifier = Modifier.weight(1f).fillMaxHeight()
+                    )
                     Spacer(modifier = Modifier.width(16.dp))
-                    SettingsPane(accessibilityGranted, batteryUnrestricted, Modifier.weight(1f).fillMaxHeight())
+                    val details = openFunction
+                    if (details == null) {
+                        LogoPane(isActive, Modifier.weight(1f).fillMaxHeight())
+                    } else {
+                        DetailsPane(
+                            details,
+                            closeIcon = PowerlineIcons.Close,
+                            onClose = { openFunction = null },
+                            modifier = Modifier.weight(1f).fillMaxHeight()
+                        )
+                    }
                 }
             } else {
                 // Scrolling the settings up first shrinks the logo into one row; scrolling back
@@ -105,7 +127,23 @@ fun StatusScreen() {
                 Column(modifier = Modifier.fillMaxSize().padding(16.dp).nestedScroll(connection)) {
                     CollapsingLogo(isActive, collapsed / collapseRange, Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(16.dp))
-                    SettingsPane(accessibilityGranted, batteryUnrestricted, Modifier.weight(1f).fillMaxWidth())
+                    val details = openFunction
+                    if (details == null) {
+                        SettingsPane(
+                            accessibilityGranted,
+                            batteryUnrestricted,
+                            openFunction = null,
+                            onOpenFunction = { openFunction = it },
+                            modifier = Modifier.weight(1f).fillMaxWidth()
+                        )
+                    } else {
+                        DetailsPane(
+                            details,
+                            closeIcon = PowerlineIcons.ArrowBack,
+                            onClose = { openFunction = null },
+                            modifier = Modifier.weight(1f).fillMaxWidth()
+                        )
+                    }
                 }
             }
         }
@@ -210,10 +248,11 @@ private val LogoCollapseRange = 150.dp
 private fun SettingsPane(
     accessibilityGranted: Boolean,
     batteryUnrestricted: Boolean,
+    openFunction: BuiltIn?,
+    onOpenFunction: (BuiltIn) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val disabledBuiltIns by remember { SearchSettingsRepository.get(context) }.disabledBuiltIns.collectAsState()
 
     var showDisclosure by remember { mutableStateOf(false) }
     if (showDisclosure) {
@@ -255,21 +294,9 @@ private fun SettingsPane(
                 }
             }
     
-            SettingsSection(title = "Built-in") {
-                BuiltInSettings()
-            }
-
-            // Hidden while their built-in is off
-            if (BuiltIn.WEB !in disabledBuiltIns) {
-                SettingsSection(title = "Web search") {
-                    WebSearchSettings()
-                }
-            }
-
-            if (BuiltIn.SHARE !in disabledBuiltIns) {
-                SettingsSection(title = "Share") {
-                    ShareSettings()
-                }
+            SettingsSection(title = "Functions") {
+                // Highlights the open function where its details sit next to this list (landscape)
+                FunctionList(selected = openFunction, onOpen = onOpenFunction)
             }
 
             SettingsSection(title = "Advanced") {
@@ -287,7 +314,7 @@ private fun SettingsPane(
             SettingsSection(title = "About") {
                 Text("Powerline ${appVersionName(context)}", style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "Powerline uses the accessibility service only to detect Alt+Space. It does not read screen content, record keystrokes, show ads, or back up settings.",
+                    "Powerline uses the accessibility service only to detect Alt+Space and to close its panel when you switch apps. It does not read screen content, record keystrokes or show ads. Only the search settings are backed up.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -358,6 +385,42 @@ private fun PermissionChip(
             )
         }
     )
+}
+
+// The opened function's settings, in the same card as Settings. `closeIcon`: Close where they
+// replace the logo (landscape), ArrowBack where they replace Settings (portrait).
+@Composable
+private fun DetailsPane(
+    function: BuiltIn,
+    closeIcon: ImageVector,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerLow
+    ) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(start = 12.dp, end = 24.dp, top = 12.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onClose) {
+                    Icon(closeIcon, contentDescription = "Back to settings")
+                }
+                Text(function.title, style = MaterialTheme.typography.titleLarge)
+            }
+            Column(
+                modifier = Modifier.padding(start = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                FunctionDetails(function)
+            }
+        }
+    }
 }
 
 @Composable
