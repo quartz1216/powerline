@@ -43,7 +43,11 @@ if adb root 2>/dev/null | grep -qv "cannot run as root"; then
     adb shell "chmod 666 /dev/input/event*"
     ROOT=1
 fi
-adb install -r "$APK" >/dev/null 2>&1 || { adb uninstall "$PKG" >/dev/null; adb install "$APK" >/dev/null; }
+# Installed with pm on the device, as in device-tests.sh: Xiaomi asks for a tap on the device for
+# each `adb install`
+adb push "$APK" /data/local/tmp/powerline-measure.apk >/dev/null
+adb shell pm install -r /data/local/tmp/powerline-measure.apk >/dev/null
+adb shell rm /data/local/tmp/powerline-measure.apk
 
 # COMPILED=1: compile the whole app ahead of time, the upper bound of what a baseline profile or
 # background dexopt can give. Otherwise the app runs as freshly installed by adb (interpreted,
@@ -181,6 +185,10 @@ if adb shell pm path com.android.camera2 2>/dev/null | grep -q package:; then
     sleep 5
     reloads=$(adb logcat -d -s AppIndex:I | grep -c "Indexed" || true)
 fi
+
+# Leave the service bound and, on HyperOS, the battery exemption the update dropped
+enable_service
+adb shell dumpsys deviceidle whitelist "+$PKG" >/dev/null
 
 echo
 echo "Release APK size              ${apk_kb} KB"
