@@ -6,7 +6,7 @@
 # needs adbd as root. The search benchmark runs on the JVM: SearchBenchmarkTest.
 #
 #   scripts/measure.sh            # RUNS=10 by default
-#   COMPILED=1 scripts/measure.sh # compiled ahead of time (see below)
+#   COMPILED=verify scripts/measure.sh  # or speed-profile / speed (see below)
 set -e
 cd "$(dirname "$0")/.."
 
@@ -49,12 +49,20 @@ adb push "$APK" /data/local/tmp/powerline-measure.apk >/dev/null
 adb shell pm install -r /data/local/tmp/powerline-measure.apk >/dev/null
 adb shell rm /data/local/tmp/powerline-measure.apk
 
-# COMPILED=1: compile the whole app ahead of time, the upper bound of what a baseline profile or
-# background dexopt can give. Otherwise the app runs as freshly installed by adb (interpreted,
-# JIT), the slowest case.
-if [ "${COMPILED:-0}" = 1 ]; then
-    adb shell cmd package compile -f -m speed "$PKG" >/dev/null
+# How the app is compiled. Unset: as the install left it; from Android 14, ART compiles the APK's
+# baseline profile at install time ("reason=baseline"), older versions leave it to the JIT.
+# COMPILED=verify (nothing ahead of time), speed-profile or speed (everything) recompiles it with
+# that ART filter; speed-profile first installs the APK's profile through profileinstaller.
+if [ -n "${COMPILED:-}" ]; then
+    if [ "$COMPILED" = speed-profile ]; then
+        # Result code 1 is "installed"; anything else means this device's ART is not supported
+        adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE \
+            "$PKG/androidx.profileinstaller.ProfileInstallReceiver" | tr -d '\r' | grep "result="
+        adb shell am force-stop "$PKG"
+    fi
+    adb shell cmd package compile -f -m "$COMPILED" "$PKG" >/dev/null
 fi
+adb shell dumpsys package "$PKG" | grep -m1 -o "\[status=[^]]*\] \[reason=[^]]*\]"
 
 # Alt+Space as a physical keyboard: as root, written to a keyboard's evdev node; otherwise from a
 # virtual USB keyboard made with the hid tool (as in OverlayE2ETest), fed through a FIFO
