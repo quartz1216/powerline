@@ -10,7 +10,7 @@
 
 ## Features
 - **Apps**: lists your apps and finds them by any text in the app name or package name.
-- **Bookmarks**: give an app or a URL an alias (`ak` for Arknights); typing exactly that alias puts it first.
+- **Bookmarks**: give an app or a URL an alias (`gd` for Google Drive); typing exactly that alias puts it first.
 - **Calculator**: `12*3`, `200*10%`, `(1+2)/4`. Enter copies the result.
 - **Web search**: search engines defined by a URL query, so you can add your own. Each is reachable by its alias.
 - **Share**: create your own aliases for sharing text to an app.
