@@ -28,7 +28,8 @@ if adb root 2>/dev/null | grep -qv "cannot run as root"; then
 fi
 
 # Installed with pm on the device: Xiaomi asks for a confirmation on the screen for each
-# `adb install` ("Install via USB") and rejects test APKs outright
+# `adb install` ("Install via USB"). With pm it asks only for a first install, so both APKs stay
+# installed after the run and later runs update them without asking.
 install() {
     MSYS_NO_PATHCONV=1 adb push "$1" /data/local/tmp/powerline-install.apk >/dev/null
     MSYS_NO_PATHCONV=1 adb shell pm install -r -t -g /data/local/tmp/powerline-install.apk
@@ -38,8 +39,14 @@ install app/build/outputs/apk/debug/app-debug.apk >/dev/null
 install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk >/dev/null
 
 output=$(adb shell am instrument -w "$@" "$RUNNER" | tr -d '\r')
-# The app stays; only the test APK goes
-adb shell pm uninstall "$PKG.test" >/dev/null || true
+
+# Put the device back the way Powerline needs it: am instrument ends the app process, which leaves
+# the accessibility service marked crashed and unbound, and on HyperOS updating the app drops its
+# battery exemption
+adb shell settings delete secure enabled_accessibility_services >/dev/null
+adb shell settings put secure enabled_accessibility_services "$PKG/$PKG.services.PowerlineAccessibilityService"
+adb shell settings put secure accessibility_enabled 1
+adb shell dumpsys deviceidle whitelist "+$PKG" >/dev/null
 echo "$output"
 # JUnit's summary is "OK (N tests)" on success; anything else (failures, a crash) fails the run
 echo "$output" | grep -q "^OK (" || exit 1
