@@ -272,26 +272,52 @@ Device tests: 23 / 24 pass, 1 skipped (`builtInAliasFindsDialer`: the tablet has
 
 ---
 
-## 8. Next: System settings shortcuts (planned, not started)
+## 8. Next: Command Palette parity (planned, not started)
 
-Decided 2026-10-23. Powerline is meant as a PowerToys Command Palette for Android; the main thing it lacks next to the PC ones is reaching system settings. Only what needs **no new permission and no wider use of the accessibility service** is in scope.
+Decided 2026-10-23. Powerline is meant as a PowerToys Command Palette for Android. Going through the Command Palette extensions:
 
-### In scope
+| Command Palette | Powerline |
+|---|---|
+| Installed apps, Calculator, Web Search | Already there |
+| Winget | Already there: the `play` engine searches the Play Store |
+| Windows Settings | **8.1 Android settings** |
+| Time and date | **8.2 Time and date** |
+| Bookmarks | **8.3 Aliases** (apps and URLs) |
+| Built-in commands | **8.4 Powerline commands** |
+| File search | On hold (8.5) |
+| Window Walker | Not possible: apps cannot list other apps' tasks (Android 5.0+). The standby recent row (apps launched from Powerline) stands in |
+| Clipboard history | Left to the keyboard: apps not in front cannot read the clipboard (Android 10+) |
+| Run commands, Terminal profiles, Registry, Services, System commands, Remote Desktop, Performance monitor, PowerToys | No Android counterpart, or not open to apps |
 
-- [ ] **Settings pages by name**: a new provider that matches queries such as "wifi", "bluetooth", "display", "battery", "sound", "storage", "location", "notifications", "accessibility", "developer", "language", "date", "about" and opens the page with its `Settings.ACTION_*` intent. Also a candidate: "info <app>" for the app's App info page (`ACTION_APPLICATION_DETAILS_SETTINGS`), which went away with the long-press menu.
-- [ ] **Settings panels** (Android 10+): Internet connectivity, volume and NFC as the small panel over the current app (`Settings.Panel.*`), where it exists; the full page otherwise.
-- [ ] Results show only entries whose intent resolves on the device: OEMs (HyperOS especially) drop or rename pages.
-- [ ] A Built-in switch for the new section, like Apps / Calculator / Web search / Share (settings stay limited to Built-in switches; AGENTS.md).
-- [ ] Optional, same rule (no new permission): media play/pause/next, volume up/down, flashlight, timers and alarms (`AlarmClock`; `SET_ALARM` is granted at install without asking).
+Every item keeps to: **no new permission and no wider use of the accessibility service**. A new feature gets a Built-in switch like Apps / Calculator / Web search / Share (AGENTS.md: the only settings are the search settings).
 
-### Out of scope
+### 8.1 Android settings
 
-- Power menu, lock screen, screenshot, notification shade, quick settings, recents, split screen. They would need `performGlobalAction()` on the accessibility service, which AGENTS.md keeps for Alt+Space only, and would widen what the Play declaration and the in-app disclosure have to cover. Users reach them through system shortcuts anyway, as on a PC.
-- Anything needing a new permission: brightness (`WRITE_SETTINGS`), Do Not Disturb (notification policy access), contacts / calendar / file search.
-- Not possible for a regular app: shutting down or restarting directly, switching Wi-Fi or Bluetooth on or off directly (Android 10+); the panels above stand in for the latter.
+- [ ] A provider that matches "wifi", "bluetooth", "display", "battery", "sound", "storage", "location", "notifications", "accessibility", "developer", "language", "date", "about" and so on, and opens the page with its `Settings.ACTION_*` intent.
+- [ ] "info <app>" opens the app's App info page (`ACTION_APPLICATION_DETAILS_SETTINGS`), which went away with the long-press menu.
+- [ ] Settings panels (Android 10+) for Internet connectivity, volume and NFC over the current app (`Settings.Panel.*`); the full page where there is none.
+- [ ] Only entries whose intent resolves on the device: OEMs (HyperOS especially) drop or rename pages.
+- [ ] Optional, same rule: media play/pause/next, volume up/down, flashlight, timers and alarms (`AlarmClock`; `SET_ALARM` is granted at install without asking).
+- Out: power menu, lock screen, screenshot, notification shade, quick settings, recents, split screen (they would need `performGlobalAction()` on the accessibility service; users reach them through system shortcuts anyway, as on a PC). Brightness, Do Not Disturb, contacts and calendar (new permissions). Shutting down, restarting, switching Wi-Fi or Bluetooth directly (not possible for regular apps; the panels stand in).
+- To check: whether `resolveActivity` sees the Settings app's activities with the current `<queries>`; English keys only or also the localized page titles; "settings" must still find the Settings app first.
 
-### To check before building
+### 8.2 Time and date
 
-- Package visibility: whether `resolveActivity` sees the Settings app's activities with the current `<queries>`, or whether a `<queries>` entry per action is needed.
-- Matching: English keys plus the localized page titles? (UI is English; the device language can differ.)
-- Ranking against apps: "settings" should still find the Settings app first.
+- [ ] "now", "time", "date", "unix" (and similar) show the current time as local time, ISO 8601 and Unix seconds; Enter copies the selected one, like the calculator.
+
+### 8.3 Aliases
+
+Different from the Web search and Share aliases, which switch the query to one engine or target after "<alias> ".
+
+- [ ] In settings, tie an alias to an app (for example `ak` → Arknights) or to a URL (`gh` → a GitHub page).
+- [ ] Typing exactly the alias puts its app or URL at the very top, above apps, calculator and web results, with no space and no mode switch. Partial input ("a") ranks as usual.
+- [ ] An alias must be unique across app / URL aliases, Web search engines and Share targets (the validator already keeps engines and targets apart), so `yt` and `yt ` never mean two things.
+- [ ] Stored with the other search settings, so it is backed up like them.
+
+### 8.4 Powerline commands
+
+- [ ] "powerline", "settings" and similar open Powerline's status screen (and, if useful, scroll to a section), next to the info button.
+
+### 8.5 File search (on hold)
+
+- Searching all storage needs `MANAGE_EXTERNAL_STORAGE`, which Play hardly ever allows. If it comes back: index only folders the user picks through the Storage Access Framework (no permission, Play-safe).
