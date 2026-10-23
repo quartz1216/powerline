@@ -282,7 +282,7 @@ Decided 2026-10-23. Powerline is meant as a PowerToys Command Palette for Androi
 | Winget | Already there: the `play` engine searches the Play Store |
 | Windows Settings | **8.1 Android settings** |
 | Time and date | **8.2 Time and date** |
-| Bookmarks | **8.3 Aliases** (apps and URLs) |
+| Bookmarks | **8.3 Bookmarks** (apps and URLs, reached by alias) |
 | Built-in commands | **8.4 Powerline commands** |
 | File search | On hold (8.5) |
 | Window Walker | Not possible: apps cannot list other apps' tasks (Android 5.0+). The standby recent row (apps launched from Powerline) stands in |
@@ -305,7 +305,7 @@ Every item keeps to: **no new permission and no wider use of the accessibility s
 
 - [ ] "now", "time", "date", "unix" (and similar) show the current time as local time, ISO 8601 and Unix seconds; Enter copies the selected one, like the calculator.
 
-### 8.3 Aliases
+### 8.3 Bookmarks
 
 Different from the Web search and Share aliases, which switch the query to one engine or target after "<alias> ".
 
