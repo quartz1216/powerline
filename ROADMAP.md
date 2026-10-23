@@ -272,7 +272,7 @@ Device tests: 23 / 24 pass, 1 skipped (`builtInAliasFindsDialer`: the tablet has
 
 ---
 
-## 8. Next: Command Palette parity (planned, not started)
+## 8. Next: Command Palette parity (in progress)
 
 Decided 2026-10-23. Powerline is meant as a PowerToys Command Palette for Android. Going through the Command Palette extensions:
 
@@ -280,7 +280,7 @@ Decided 2026-10-23. Powerline is meant as a PowerToys Command Palette for Androi
 |---|---|
 | Installed apps, Calculator, Web Search | Already there |
 | Winget | Already there: the `play` engine searches the Play Store |
-| Windows Settings | **8.1 Android settings** |
+| Windows Settings | **8.1 Android settings** (System function) |
 | Time and date | **8.2 Time and date** |
 | Bookmarks | **8.3 Bookmarks** (apps and URLs, reached by alias) |
 | Built-in commands | **8.4 Powerline commands** |
@@ -296,15 +296,18 @@ Every item keeps to: **no new permission and no wider use of the accessibility s
 - [x] "Built-in" is now "Functions": one row per function with its state, opening that function's Details (its switch, what it does, and its own settings: package names for Apps, the engine list for Web search, the share targets for Share). Bookmarks and the other new functions get a row each instead of lengthening the settings list.
 - [x] Landscape: Settings on the left, Logo on the right, which turns into the Details of the opened function (Close returns to the logo). Portrait: the Details take the place of Settings below the logo (Back returns).
 
-### 8.1 Android settings
+### 8.1 Android settings (done)
 
-- [ ] A provider that matches "wifi", "bluetooth", "display", "battery", "sound", "storage", "location", "notifications", "accessibility", "developer", "language", "date", "about" and so on, and opens the page with its `Settings.ACTION_*` intent.
-- [ ] "info <app>" opens the app's App info page (`ACTION_APPLICATION_DETAILS_SETTINGS`), which went away with the long-press menu.
-- [ ] Settings panels (Android 10+) for Internet connectivity, volume and NFC over the current app (`Settings.Panel.*`); the full page where there is none.
-- [ ] Only entries whose intent resolves on the device: OEMs (HyperOS especially) drop or rename pages.
-- [ ] Optional, same rule: media play/pause/next, volume up/down, flashlight, timers and alarms (`AlarmClock`; `SET_ALARM` is granted at install without asking).
+Built as the **System** function (Functions → System), with four aliases reserved by Powerline. They work like engine aliases (typed with a space they become the field chip and only their items show; standby chips under the Chips switch) and no bookmark, engine or share target can take them (`SystemAlias`, `SearchSettingsValidator.alias`). Without an alias, settings, toggles and media keys also show in a System section under Apps ("wifi" gives the Wi-Fi page and the Wi-Fi toggle).
+
+- [x] `set <q>`: a provider (`SystemProvider`, catalog in `SystemCommands`) that matches "wifi", "bluetooth", "display", "battery", "sound", "storage", "location", "notifications", "accessibility", "developer", "language", "date", "about" and so on (26 pages), and opens the page with its `Settings.ACTION_*` intent. `set ` alone lists them.
+- [x] `info <app>` opens the app's App info page (`ACTION_APPLICATION_DETAILS_SETTINGS`), which went away with the long-press menu. Only with the alias: without it every app result would be doubled.
+- [x] `toggle <q>`: settings panels (Android 10+) for Internet connectivity, Wi-Fi and NFC over the current app (`Settings.Panel.*`); the full page where there is none (and for Bluetooth). Flashlight (`CameraManager.setTorchMode`, no permission) on devices with a flash.
+- [x] `media <q>`: play/pause, next, previous (`AudioManager.dispatchMediaKeyEvent`, no permission).
+- [x] Only entries whose intent resolves on the device: checked once per app index load. OEMs (HyperOS especially) drop or rename pages.
+- Dropped: the volume panel and volume up/down (awkward to use from a launcher). Timers and alarms left for later.
+- Checked: `resolveActivity` needs a `<queries>` entry per settings action (added; no permission). English keys only. "settings" still finds the Settings app first (the System section is below Apps). On the Xiaomi Pad mini (HyperOS, Android 16) all 26 pages and the three panels resolve; Battery opens the Security app's power page and App info the Security app. Tests: `QueryParserTest`, `ProviderRegistryTest`, `ProvidersTest` (System), `SearchSettingsRepositoryTest.aliasRules`, `ActionExecutorTest`, `OverlayE2ETest.setAliasOpensWifiSettings` / `toggleAliasOpensInternetPanel` / `infoAliasOpensAppInfo`.
 - Out: power menu, lock screen, screenshot, notification shade, quick settings, recents, split screen (they would need `performGlobalAction()` on the accessibility service; users reach them through system shortcuts anyway, as on a PC). Brightness, Do Not Disturb, contacts and calendar (new permissions). Shutting down, restarting, switching Wi-Fi or Bluetooth directly (not possible for regular apps; the panels stand in).
-- To check: whether `resolveActivity` sees the Settings app's activities with the current `<queries>`; English keys only or also the localized page titles; "settings" must still find the Settings app first.
 
 ### 8.2 Time and date
 

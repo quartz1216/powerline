@@ -12,6 +12,7 @@
 - **Apps**: lists your apps and finds them by any text in the app name or package name.
 - **Bookmarks**: give an app, a link (any scheme: `https:`, `spotify:`, `mailto:`) or an intent an alias (`gd` for Google Drive, `wf` for `intent:#Intent;action=android.settings.WIFI_SETTINGS;end`); typing exactly that alias puts it first.
 - **Calculator**: `12*3`, `200*10%`, `(1+2)/4`. Enter copies the result.
+- **System**: Android settings pages, toggles and media keys by name (`wifi`, `battery`, `developer`). Four aliases are reserved for it: `set wifi` (settings pages), `info chrome` (an app's App info), `toggle internet` (the Internet, Wi-Fi and NFC panels, Bluetooth, the flashlight) and `media next` (play/pause, next, previous). Only pages your device has are listed.
 - **Web search**: search engines defined by a URL query, so you can add your own. Each is reachable by its alias.
 - **Share**: create your own aliases for sharing text to an app.
 - **Chips and aliases**: reach each feature from its chip or by typing its alias.
