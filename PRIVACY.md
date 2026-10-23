@@ -35,7 +35,7 @@ Only the search settings are included in Android Auto Backup (your Google accoun
 
 ## Installed apps
 
-Powerline uses the `QUERY_ALL_PACKAGES` permission to list your installed apps so they can be searched and launched, and to show the icon of the app that opens each search engine. The list stays on the device.
+Powerline does not ask for the permission to see every installed app (`QUERY_ALL_PACKAGES`). It sees only the apps it needs: apps you can launch from your launcher (so they can be searched and launched), apps that open web links (for the icon of the app that opens each search engine), and apps that accept shared text (for your share aliases). The list stays on the device.
 
 ## Web search, sharing and copying
 
