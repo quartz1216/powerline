@@ -84,8 +84,8 @@ fun BookmarksSettings() {
     }
 }
 
-private fun Bookmark.toStartIntent(): SearchAction.StartIntent? =
-    action?.let { SearchAction.StartIntent(it, data, mimeType, packageName, className) }
+private fun Bookmark.toIntent(): Intent? =
+    intent?.let { runCatching { ActionExecutor.intentOf(SearchAction.StartIntent(it)) }.getOrNull() }
 
 @Composable
 private fun BookmarkRow(bookmark: Bookmark, onClick: () -> Unit) {
@@ -103,10 +103,11 @@ private fun BookmarkRow(bookmark: Bookmark, onClick: () -> Unit) {
     val icon by produceState<Drawable?>(null, bookmark) {
         value = withContext(Dispatchers.IO) {
             val url = bookmark.url
-            val start = bookmark.toStartIntent()
+            val intent = bookmark.toIntent()
             when {
                 url != null -> context.linkIcon(url)
-                start != null -> context.intentIcon(ActionExecutor.intentOf(start))
+                intent != null -> context.intentIcon(intent)
+                bookmark.isIntent -> null
                 else -> try {
                     context.packageManager.getActivityIcon(ComponentName(bookmark.packageName!!, bookmark.className!!))
                 } catch (e: Exception) {
@@ -119,7 +120,7 @@ private fun BookmarkRow(bookmark: Bookmark, onClick: () -> Unit) {
         icon = icon,
         fallbackIcon = if (bookmark.isUrl) PowerlineIcons.Public else PowerlineIcons.Apps,
         title = "${appLabel ?: bookmark.name}  ·  ${bookmark.alias}",
-        subtitle = bookmark.url ?: bookmark.action ?: if (appLabel != null) "App" else "Not installed",
+        subtitle = bookmark.url ?: bookmark.intent ?: if (appLabel != null) "App" else "Not installed",
         subtitleIsError = bookmark.isApp && appLabel == null,
         onClickLabel = "Edit ${bookmark.name}",
         onClick = onClick
@@ -162,13 +163,7 @@ private fun BookmarkEditDialog(
     var selected by remember {
         mutableStateOf(initial?.takeIf { it.isApp }?.let { it.packageName!! to it.className!! })
     }
-    // Intent fields; the target ones are shared with nothing else, so an app bookmark's component
-    // does not leak into them
-    var action by remember { mutableStateOf(initial?.action.orEmpty()) }
-    var data by remember { mutableStateOf(initial?.data.orEmpty()) }
-    var intentPackage by remember { mutableStateOf(initial?.takeIf { it.isIntent }?.packageName.orEmpty()) }
-    var intentClass by remember { mutableStateOf(initial?.takeIf { it.isIntent }?.className.orEmpty()) }
-    var mimeType by remember { mutableStateOf(initial?.mimeType.orEmpty()) }
+    var intentUri by remember { mutableStateOf(initial?.intent ?: "intent:#Intent;action=;end") }
     var apps by remember { mutableStateOf<List<LaunchableApp>?>(null) }
     var showErrors by remember { mutableStateOf(false) }
 
@@ -188,20 +183,10 @@ private fun BookmarkEditDialog(
         }
     }
 
-    fun startIntent() = SearchAction.StartIntent(
-        action = action.trim(),
-        data = data.trim().ifEmpty { null },
-        mimeType = mimeType.trim().ifEmpty { null },
-        packageName = intentPackage.trim().ifEmpty { null },
-        className = intentClass.trim().ifEmpty { null }
-    )
-
     val aliasError = SearchSettingsValidator.alias(alias, otherAliases, required = true)
     val nameError = if (kind != BookmarkKind.APP) SearchSettingsValidator.name(name) else null
     val urlError = if (kind == BookmarkKind.LINK) SearchSettingsValidator.link(url) else null
-    val actionError = if (kind == BookmarkKind.INTENT) SearchSettingsValidator.intentAction(action) else null
-    val dataError = if (kind == BookmarkKind.INTENT && data.isNotBlank()) SearchSettingsValidator.link(data) else null
-    val targetError = if (kind == BookmarkKind.INTENT) SearchSettingsValidator.intentTarget(intentPackage, intentClass) else null
+    val intentError = if (kind == BookmarkKind.INTENT) SearchSettingsValidator.intentUri(intentUri) else null
     val appError = if (kind == BookmarkKind.APP && selected == null) "Choose an app" else null
 
     AlertDialog(
@@ -209,7 +194,7 @@ private fun BookmarkEditDialog(
         title = { Text(if (initial == null) "Add bookmark" else "Edit bookmark") },
         text = {
             Column(
-                // The intent fields can outgrow a small window
+                // The app list and a long intent can outgrow a small window
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -247,14 +232,18 @@ private fun BookmarkEditDialog(
                     }
                     BookmarkKind.INTENT -> {
                         DialogField("Name", name, { name = it }, nameError.takeIf { showErrors })
-                        DialogField("Action", action, { action = it }, actionError.takeIf { showErrors }, verbatim = true)
-                        DialogField("Data (optional)", data, { data = it }, dataError.takeIf { showErrors }, verbatim = true)
-                        DialogField("Package (optional)", intentPackage, { intentPackage = it }, targetError.takeIf { showErrors }, verbatim = true)
-                        DialogField("Class (optional)", intentClass, { intentClass = it }, null, verbatim = true)
-                        DialogField("Type (optional)", mimeType, { mimeType = it }, null, verbatim = true)
+                        DialogField(
+                            "Intent",
+                            intentUri,
+                            { intentUri = it },
+                            intentError.takeIf { showErrors },
+                            singleLine = false,
+                            verbatim = true
+                        )
+                        Hint("For example intent:#Intent;action=android.settings.WIFI_SETTINGS;end, or with component=package/.Activity")
                         TextButton(
-                            onClick = { ActionExecutor.startIntent(context, startIntent()) },
-                            enabled = actionError == null && dataError == null && targetError == null
+                            onClick = { ActionExecutor.startIntent(context, SearchAction.StartIntent(intentUri.trim())) },
+                            enabled = intentError == null
                         ) { Text("Test") }
                     }
                 }
@@ -263,24 +252,12 @@ private fun BookmarkEditDialog(
         confirmButton = {
             TextButton(onClick = {
                 showErrors = true
-                val errors = listOf(aliasError, nameError, urlError, actionError, dataError, targetError, appError)
+                val errors = listOf(aliasError, nameError, urlError, intentError, appError)
                 if (errors.any { it != null }) return@TextButton
                 val id = initial?.id ?: UUID.randomUUID().toString()
                 val bookmark = when (kind) {
                     BookmarkKind.LINK -> Bookmark(id = id, alias = alias.trim(), name = name.trim(), url = url.trim())
-                    BookmarkKind.INTENT -> {
-                        val start = startIntent()
-                        Bookmark(
-                            id = id,
-                            alias = alias.trim(),
-                            name = name.trim(),
-                            packageName = start.packageName,
-                            className = start.className,
-                            action = start.action,
-                            data = start.data,
-                            mimeType = start.mimeType
-                        )
-                    }
+                    BookmarkKind.INTENT -> Bookmark(id = id, alias = alias.trim(), name = name.trim(), intent = intentUri.trim())
                     BookmarkKind.APP -> {
                         val (packageName, className) = selected ?: return@TextButton
                         val label = apps?.find { it.packageName == packageName && it.className == className }?.label

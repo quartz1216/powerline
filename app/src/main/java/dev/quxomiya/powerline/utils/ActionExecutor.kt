@@ -48,30 +48,27 @@ object ActionExecutor {
         }
     }
 
-    // A bookmark's intent as entered: no extras and no URI grants, only what the fields say
+    // A bookmark's intent, read from its URI. Started as an activity, never with URI grants.
+    // Throws when the URI cannot be read.
     fun intentOf(action: SearchAction.StartIntent): Intent {
-        val intent = Intent(action.action)
-        val data = action.data?.toUri()
-        when {
-            data != null && action.mimeType != null -> intent.setDataAndType(data, action.mimeType)
-            data != null -> intent.data = data
-            action.mimeType != null -> intent.type = action.mimeType
-        }
-        val packageName = action.packageName
-        if (packageName != null) {
-            val className = action.className
-            if (className != null) intent.component = ComponentName(packageName, className) else intent.setPackage(packageName)
-        }
+        val intent = Intent.parseUri(action.uri, Intent.URI_INTENT_SCHEME)
+        intent.selector = null
+        intent.flags = intent.flags and URI_GRANTS.inv()
         return intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
+
+    private const val URI_GRANTS = Intent.FLAG_GRANT_READ_URI_PERMISSION or
+        Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+        Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
+        Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
 
     // Also the Test button in the bookmark dialog
     fun startIntent(context: Context, action: SearchAction.StartIntent): Boolean = try {
         context.startActivity(intentOf(action))
         true
     } catch (e: Exception) {
-        // No activity for it, or one that is not exported / needs a permission
-        Toast.makeText(context, "Cannot open ${action.action}", Toast.LENGTH_SHORT).show()
+        // Unreadable URI, no activity for it, or one that is not exported / needs a permission
+        Toast.makeText(context, "Cannot open this intent", Toast.LENGTH_SHORT).show()
         false
     }
 

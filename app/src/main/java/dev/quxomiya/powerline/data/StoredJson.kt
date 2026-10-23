@@ -38,15 +38,13 @@ object StoredJson {
             optStringOrNull("packageName"),
             optStringOrNull("className"),
             optStringOrNull("url"),
-            optStringOrNull("action"),
-            optStringOrNull("data"),
-            optStringOrNull("mimeType")
+            optStringOrNull("intent")
         )
-        val hasIntentParts = bookmark.data != null || bookmark.mimeType != null
+        val hasApp = bookmark.packageName != null || bookmark.className != null
         val valid = when {
-            bookmark.isUrl -> bookmark.action == null && !hasIntentParts && bookmark.packageName == null && bookmark.className == null
-            bookmark.isIntent -> bookmark.className == null || bookmark.packageName != null
-            else -> bookmark.packageName != null && bookmark.className != null && !hasIntentParts
+            bookmark.isUrl -> !bookmark.isIntent && !hasApp
+            bookmark.isIntent -> !hasApp
+            else -> bookmark.packageName != null && bookmark.className != null
         }
         if (!valid) throw JSONException("Not an app, a link or an intent")
         bookmark
@@ -57,9 +55,7 @@ object StoredJson {
             .put("packageName", packageName ?: JSONObject.NULL)
             .put("className", className ?: JSONObject.NULL)
             .put("url", url ?: JSONObject.NULL)
-            .put("action", action ?: JSONObject.NULL)
-            .put("data", data ?: JSONObject.NULL)
-            .put("mimeType", mimeType ?: JSONObject.NULL)
+            .put("intent", intent ?: JSONObject.NULL)
     }
 
     fun history(json: String): List<HistoryItem>? = read(json) {

@@ -137,7 +137,7 @@ class OverlayE2ETest {
     fun intentBookmarkOpensSettings() {
         val settings = SearchSettingsRepository.get(context)
         val before = settings.bookmarks.value
-        settings.setBookmarks(before + Bookmark("e2e-intent", "plst", "Settings", action = "android.settings.SETTINGS"))
+        settings.setBookmarks(before + Bookmark("e2e-intent", "plst", "Settings", intent = "intent:#Intent;action=android.settings.SETTINGS;end"))
         try {
             type("plst")
             assertNotNull("bookmark not shown", device.wait(Until.findObject(By.text("android.settings.SETTINGS")), TIMEOUT))

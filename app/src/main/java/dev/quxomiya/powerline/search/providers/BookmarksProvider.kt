@@ -35,16 +35,17 @@ class BookmarksProvider(
     }
 
     private fun item(bookmark: Bookmark, context: Context): SearchItem? {
-        val action = bookmark.action
-        if (action != null) {
-            val start = SearchAction.StartIntent(action, bookmark.data, bookmark.mimeType, bookmark.packageName, bookmark.className)
+        val uri = bookmark.intent
+        if (uri != null) {
+            val start = SearchAction.StartIntent(uri)
+            val intent = runCatching { ActionExecutor.intentOf(start) }.getOrNull()
             return SearchItem(
                 id = "bookmark:${bookmark.id}",
                 providerId = id,
                 title = bookmark.name,
-                subtitle = action,
+                subtitle = intent?.action ?: intent?.component?.flattenToShortString() ?: uri,
                 // Shown even when it does not resolve: package visibility can hide the activity
-                icon = context.intentIcon(ActionExecutor.intentOf(start)),
+                icon = intent?.let { context.intentIcon(it) },
                 section = section,
                 score = 0,
                 action = start,

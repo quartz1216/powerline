@@ -30,7 +30,7 @@ class BookmarksTest {
     private val appBookmark = Bookmark("1", "ak", "アークナイツ", "com.YoStarJP.Arknights", "com.u8.sdk.U8UnityContext")
     private val urlBookmark = Bookmark("2", "gh", "GitHub", url = "https://github.com/quartz1216/powerline")
     private val gone = Bookmark("3", "old", "Removed app", "com.example.gone", "com.example.gone.Main")
-    private val wifi = Bookmark("4", "wf", "Wi-Fi", action = "android.settings.WIFI_SETTINGS")
+    private val wifi = Bookmark("4", "wf", "Wi-Fi", intent = "intent:#Intent;action=android.settings.WIFI_SETTINGS;end")
     private val spotify = Bookmark("5", "sp", "Liked songs", url = "spotify:collection:tracks")
     private val bookmarks = listOf(appBookmark, urlBookmark, gone, wifi, spotify)
 
@@ -76,7 +76,7 @@ class BookmarksTest {
     fun intentBookmarkStartsItsIntent() {
         val item = search("wf").single()
         assertEquals("Wi-Fi", item.title)
-        assertEquals(SearchAction.StartIntent("android.settings.WIFI_SETTINGS"), item.action)
+        assertEquals(SearchAction.StartIntent("intent:#Intent;action=android.settings.WIFI_SETTINGS;end"), item.action)
     }
 
     @Test

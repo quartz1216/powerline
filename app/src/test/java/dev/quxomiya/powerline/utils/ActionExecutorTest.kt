@@ -17,26 +17,20 @@ import org.robolectric.annotation.Config
 class ActionExecutorTest {
 
     @Test
-    fun intentHasExactlyTheFields() {
+    fun intentComesFromItsUri() {
         val intent = ActionExecutor.intentOf(
-            SearchAction.StartIntent("android.intent.action.SEND", "content://x/1", "text/plain", "com.a", "com.a.Main")
+            SearchAction.StartIntent("intent:#Intent;action=android.intent.action.VIEW;component=com.a/.Main;end")
         )
-        assertEquals("android.intent.action.SEND", intent.action)
-        assertEquals(Uri.parse("content://x/1"), intent.data)
-        assertEquals("text/plain", intent.type)
+        assertEquals("android.intent.action.VIEW", intent.action)
         assertEquals(ComponentName("com.a", "com.a.Main"), intent.component)
-        assertNull(intent.extras)
         assertTrue(intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
-        // Bookmarks never hand out access to URIs
-        assertEquals(0, intent.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
     }
 
+    // Bookmarks never hand out access to URIs, even when the URI asks for it
     @Test
-    fun packageAloneLimitsWithoutAComponent() {
-        val intent = ActionExecutor.intentOf(SearchAction.StartIntent("android.intent.action.VIEW", packageName = "com.a"))
-        assertEquals("com.a", intent.`package`)
-        assertNull(intent.component)
-        assertNull(intent.data)
-        assertNull(intent.type)
+    fun uriGrantsAreDropped() {
+        val intent = ActionExecutor.intentOf(SearchAction.StartIntent("intent:#Intent;action=x.Y;launchFlags=0x3;end"))
+        assertEquals(0, intent.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
+        assertNull(intent.selector)
     }
 }

@@ -5,7 +5,7 @@ package dev.quxomiya.powerline.search
 // The kind follows from the fields:
 //  - app: packageName + className (the launcher activity)
 //  - link: url, any scheme ("https:", "spotify:", "mailto:")
-//  - intent: action, with optional data, mimeType and a target (packageName, or both for a component)
+//  - intent: an intent URI ("intent:#Intent;action=android.settings.WIFI_SETTINGS;end")
 data class Bookmark(
     val id: String,
     val alias: String,
@@ -14,11 +14,9 @@ data class Bookmark(
     val packageName: String? = null,
     val className: String? = null,
     val url: String? = null,
-    val action: String? = null,
-    val data: String? = null,
-    val mimeType: String? = null
+    val intent: String? = null
 ) {
     val isUrl: Boolean get() = url != null
-    val isIntent: Boolean get() = action != null
+    val isIntent: Boolean get() = intent != null
     val isApp: Boolean get() = !isUrl && !isIntent
 }

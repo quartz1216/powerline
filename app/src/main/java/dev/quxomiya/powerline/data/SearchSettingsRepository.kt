@@ -1,6 +1,7 @@
 package dev.quxomiya.powerline.data
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import dev.quxomiya.powerline.search.Bookmark
@@ -191,20 +192,18 @@ object SearchSettingsValidator {
         }
     }
 
-    fun intentAction(action: String): String? {
-        val trimmed = action.trim()
-        return when {
-            trimmed.isEmpty() -> "Enter an action, such as android.settings.WIFI_SETTINGS"
-            trimmed.any { it.isWhitespace() } -> "No spaces in an action"
-            else -> null
+    // A bookmark's intent: an intent URI that Android can read
+    fun intentUri(uri: String): String? {
+        val trimmed = uri.trim()
+        if (!trimmed.startsWith("intent:", ignoreCase = true) && !trimmed.startsWith("#Intent;")) {
+            return "Start with intent:#Intent; (action=…;component=…;end)"
         }
-    }
-
-    // A class is a component of the package, so it needs one
-    fun intentTarget(packageName: String, className: String): String? = when {
-        packageName.any { it.isWhitespace() } || className.any { it.isWhitespace() } -> "No spaces in a package or class"
-        className.isNotBlank() && packageName.isBlank() -> "Enter the package of the class"
-        else -> null
+        return try {
+            Intent.parseUri(trimmed, Intent.URI_INTENT_SCHEME)
+            null
+        } catch (e: Exception) {
+            "Not a valid intent URI"
+        }
     }
 
     fun url(url: String): String? {

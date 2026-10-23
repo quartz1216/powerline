@@ -3,7 +3,13 @@ package dev.quxomiya.powerline.data
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+// Robolectric for Intent.parseUri
+@RunWith(RobolectricTestRunner::class)
+@Config(manifest = Config.NONE)
 class SearchSettingsValidatorTest {
 
     @Test
@@ -21,11 +27,8 @@ class SearchSettingsValidatorTest {
     }
 
     @Test
-    fun intentNeedsAnActionAndAPackageForItsClass() {
-        assertNotNull(SearchSettingsValidator.intentAction(" "))
-        assertNull(SearchSettingsValidator.intentAction("android.settings.WIFI_SETTINGS"))
-        assertNotNull(SearchSettingsValidator.intentTarget("", "com.a.Main"))
-        assertNull(SearchSettingsValidator.intentTarget("com.a", ""))
-        assertNull(SearchSettingsValidator.intentTarget("com.a", "com.a.Main"))
+    fun intentMustBeAnIntentUri() {
+        assertNull(SearchSettingsValidator.intentUri("intent:#Intent;action=android.settings.WIFI_SETTINGS;end"))
+        assertNotNull(SearchSettingsValidator.intentUri("android.settings.WIFI_SETTINGS"))
     }
 }
