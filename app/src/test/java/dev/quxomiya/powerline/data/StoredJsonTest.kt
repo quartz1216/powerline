@@ -39,6 +39,29 @@ class StoredJsonTest {
         assertEquals(bookmarks, StoredJson.bookmarks(StoredJson.ofBookmarks(bookmarks)))
     }
 
+    @Test
+    fun intentBookmarksRoundTrip() {
+        val bookmarks = listOf(
+            Bookmark("1", "wf", "Wi-Fi", action = "android.settings.WIFI_SETTINGS"),
+            Bookmark(
+                "2", "note", "New note", "com.example.notes", "com.example.notes.Edit",
+                action = "android.intent.action.SEND", data = "content://x/1", mimeType = "text/plain"
+            )
+        )
+        assertEquals(bookmarks, StoredJson.bookmarks(StoredJson.ofBookmarks(bookmarks)))
+    }
+
+    // A class without its package, or an intent that is also a link
+    @Test
+    fun malformedIntentBookmarkIsDropped() {
+        val json = """[
+            {"id":"1","alias":"a","name":"A","action":"x.Y","className":"com.a.Main"},
+            {"id":"2","alias":"b","name":"B","action":"x.Y","url":"https://b/"},
+            {"id":"3","alias":"c","name":"C","action":"x.Y","packageName":"com.c"}
+        ]"""
+        assertEquals(listOf(Bookmark("3", "c", "C", "com.c", action = "x.Y")), StoredJson.bookmarks(json))
+    }
+
     // Neither a complete app nor a URL, or both at once
     @Test
     fun bookmarkWithoutAClearTargetIsDropped() {

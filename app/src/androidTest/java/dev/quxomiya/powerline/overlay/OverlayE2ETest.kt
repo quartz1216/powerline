@@ -134,6 +134,23 @@ class OverlayE2ETest {
     }
 
     @Test
+    fun intentBookmarkOpensSettings() {
+        val settings = SearchSettingsRepository.get(context)
+        val before = settings.bookmarks.value
+        settings.setBookmarks(before + Bookmark("e2e-intent", "plst", "Settings", action = "android.settings.SETTINGS"))
+        try {
+            type("plst")
+            assertNotNull("bookmark not shown", device.wait(Until.findObject(By.text("android.settings.SETTINGS")), TIMEOUT))
+            shell("input keyevent KEYCODE_ENTER")
+            assertTrue("overlay still open", device.wait(Until.gone(panel), TIMEOUT))
+            assertTrue("Settings not opened", device.wait(Until.hasObject(By.pkg("com.android.settings")), TIMEOUT))
+        } finally {
+            settings.setBookmarks(before)
+            device.pressHome()
+        }
+    }
+
+    @Test
     fun calculatorResultShown() {
         type("12*3")
         assertNotNull(device.wait(Until.findObject(By.text("36")), TIMEOUT))

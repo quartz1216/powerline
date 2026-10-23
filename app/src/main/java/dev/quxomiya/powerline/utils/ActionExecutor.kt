@@ -24,6 +24,7 @@ object ActionExecutor {
             is SearchAction.OpenUrl -> openUrl(context, action.url)
             is SearchAction.CopyText -> copyText(context, action.text)
             is SearchAction.ShareText -> shareText(context, action.text, action.target)
+            is SearchAction.StartIntent -> startIntent(context, action)
         }
         // Only app launches are history (recent row and frecency); see HistoryItem
         val action = item.action
@@ -47,13 +48,40 @@ object ActionExecutor {
         }
     }
 
+    // A bookmark's intent as entered: no extras and no URI grants, only what the fields say
+    fun intentOf(action: SearchAction.StartIntent): Intent {
+        val intent = Intent(action.action)
+        val data = action.data?.toUri()
+        when {
+            data != null && action.mimeType != null -> intent.setDataAndType(data, action.mimeType)
+            data != null -> intent.data = data
+            action.mimeType != null -> intent.type = action.mimeType
+        }
+        val packageName = action.packageName
+        if (packageName != null) {
+            val className = action.className
+            if (className != null) intent.component = ComponentName(packageName, className) else intent.setPackage(packageName)
+        }
+        return intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    // Also the Test button in the bookmark dialog
+    fun startIntent(context: Context, action: SearchAction.StartIntent): Boolean = try {
+        context.startActivity(intentOf(action))
+        true
+    } catch (e: Exception) {
+        // No activity for it, or one that is not exported / needs a permission
+        Toast.makeText(context, "Cannot open ${action.action}", Toast.LENGTH_SHORT).show()
+        false
+    }
+
     private fun openUrl(context: Context, url: String): Boolean {
         val intent = Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return try {
             context.startActivity(intent)
             true
         } catch (e: Exception) {
-            Toast.makeText(context, "No browser found", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "No app opens this link", Toast.LENGTH_SHORT).show()
             false
         }
     }

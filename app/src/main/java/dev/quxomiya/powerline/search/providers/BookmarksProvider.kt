@@ -9,12 +9,15 @@ import dev.quxomiya.powerline.search.SearchItem
 import dev.quxomiya.powerline.search.SearchProvider
 import dev.quxomiya.powerline.search.SearchRanker
 import dev.quxomiya.powerline.search.SearchRequest
+import dev.quxomiya.powerline.search.intentIcon
 import dev.quxomiya.powerline.search.linkIcon
 import dev.quxomiya.powerline.ui.theme.PowerlineIcons
+import dev.quxomiya.powerline.utils.ActionExecutor
 import kotlinx.coroutines.flow.StateFlow
 
-// The bookmarks whose alias is exactly the query. Their section comes first, and an app bookmark
-// pushes the same app out of the Apps section (SearchDeduplicator keeps the first).
+// The bookmarks (apps, links, intents) whose alias is exactly the query. Their section comes
+// first, and an app bookmark pushes the same app out of the Apps section (SearchDeduplicator keeps
+// the first).
 // Bookmarks of apps no longer installed are left out.
 class BookmarksProvider(
     private val bookmarks: () -> List<Bookmark>,
@@ -32,6 +35,22 @@ class BookmarksProvider(
     }
 
     private fun item(bookmark: Bookmark, context: Context): SearchItem? {
+        val action = bookmark.action
+        if (action != null) {
+            val start = SearchAction.StartIntent(action, bookmark.data, bookmark.mimeType, bookmark.packageName, bookmark.className)
+            return SearchItem(
+                id = "bookmark:${bookmark.id}",
+                providerId = id,
+                title = bookmark.name,
+                subtitle = action,
+                // Shown even when it does not resolve: package visibility can hide the activity
+                icon = context.intentIcon(ActionExecutor.intentOf(start)),
+                section = section,
+                score = 0,
+                action = start,
+                vectorIcon = PowerlineIcons.Apps
+            )
+        }
         val url = bookmark.url
         if (url != null) {
             return SearchItem(

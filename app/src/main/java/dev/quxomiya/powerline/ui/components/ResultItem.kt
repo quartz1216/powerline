@@ -91,6 +91,7 @@ fun ResultIcon(item: SearchItem, isSelected: Boolean = false) {
         is SearchAction.CopyText -> PowerlineIcons.Calculate
         is SearchAction.OpenUrl -> PowerlineIcons.Search
         is SearchAction.ShareText -> PowerlineIcons.Share
+        is SearchAction.StartIntent -> PowerlineIcons.Apps
     }
     Icon(
         imageVector = vector,

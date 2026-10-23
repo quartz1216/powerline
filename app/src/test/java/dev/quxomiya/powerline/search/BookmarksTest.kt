@@ -30,7 +30,9 @@ class BookmarksTest {
     private val appBookmark = Bookmark("1", "ak", "アークナイツ", "com.YoStarJP.Arknights", "com.u8.sdk.U8UnityContext")
     private val urlBookmark = Bookmark("2", "gh", "GitHub", url = "https://github.com/quartz1216/powerline")
     private val gone = Bookmark("3", "old", "Removed app", "com.example.gone", "com.example.gone.Main")
-    private val bookmarks = listOf(appBookmark, urlBookmark, gone)
+    private val wifi = Bookmark("4", "wf", "Wi-Fi", action = "android.settings.WIFI_SETTINGS")
+    private val spotify = Bookmark("5", "sp", "Liked songs", url = "spotify:collection:tracks")
+    private val bookmarks = listOf(appBookmark, urlBookmark, gone, wifi, spotify)
 
     private val parser = QueryParser(PowerlineDefaults.SEARCH_ENGINES)
     private val provider = BookmarksProvider({ bookmarks }, apps)
@@ -68,6 +70,18 @@ class BookmarksTest {
         val item = search("gh").single()
         assertEquals("GitHub", item.title)
         assertEquals(SearchAction.OpenUrl("https://github.com/quartz1216/powerline"), item.action)
+    }
+
+    @Test
+    fun intentBookmarkStartsItsIntent() {
+        val item = search("wf").single()
+        assertEquals("Wi-Fi", item.title)
+        assertEquals(SearchAction.StartIntent("android.settings.WIFI_SETTINGS"), item.action)
+    }
+
+    @Test
+    fun linkWithAnySchemeOpensAsALink() {
+        assertEquals(SearchAction.OpenUrl("spotify:collection:tracks"), search("sp").single().action)
     }
 
     @Test

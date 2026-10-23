@@ -174,7 +174,7 @@ private fun ShareTargetEditDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DialogField("Name", name, { name = it; nameEdited = true }, nameError.takeIf { showErrors })
-                DialogField("Alias", alias, { alias = it }, aliasError.takeIf { showErrors })
+                DialogField("Alias", alias, { alias = it }, aliasError.takeIf { showErrors }, verbatim = true)
                 Text(
                     "App",
                     style = MaterialTheme.typography.labelLarge,

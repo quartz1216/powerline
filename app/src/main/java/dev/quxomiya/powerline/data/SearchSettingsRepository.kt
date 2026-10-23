@@ -177,15 +177,34 @@ object SearchSettingsValidator {
         }
     }
 
-    // A bookmark's URL: a web address, opened as it is
+    // A bookmark's link: a URL with any scheme ("https:", "spotify:", "mailto:"), opened as it is
     fun link(url: String): String? {
         val trimmed = url.trim()
+        val scheme = Regex("^([A-Za-z][A-Za-z0-9+.-]*):.+").find(trimmed)?.groupValues?.get(1)?.lowercase()
         return when {
-            !trimmed.startsWith("https://", ignoreCase = true) && !trimmed.startsWith("http://", ignoreCase = true) ->
-                "Start with https://"
-            trimmed.any { it.isWhitespace() } -> "No spaces in a URL"
+            trimmed.any { it.isWhitespace() } -> "No spaces in a link"
+            scheme == null -> "Start with a scheme, such as https://"
+            scheme == "intent" -> "Use the Intent kind for intents"
+            // Android 7+ refuses file: links from apps
+            scheme == "file" -> "File links cannot be opened"
             else -> null
         }
+    }
+
+    fun intentAction(action: String): String? {
+        val trimmed = action.trim()
+        return when {
+            trimmed.isEmpty() -> "Enter an action, such as android.settings.WIFI_SETTINGS"
+            trimmed.any { it.isWhitespace() } -> "No spaces in an action"
+            else -> null
+        }
+    }
+
+    // A class is a component of the package, so it needs one
+    fun intentTarget(packageName: String, className: String): String? = when {
+        packageName.any { it.isWhitespace() } || className.any { it.isWhitespace() } -> "No spaces in a package or class"
+        className.isNotBlank() && packageName.isBlank() -> "Enter the package of the class"
+        else -> null
     }
 
     fun url(url: String): String? {

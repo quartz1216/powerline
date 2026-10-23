@@ -161,10 +161,19 @@ private const val BROWSER_PROBE_URL = "https://www.example.com/"
 // Web search settings; AppIndex does the same for all engines at once.
 fun Context.engineIcon(engine: SearchEngine): Drawable? = linkIcon(engine.probeUrl())
 
-// Icon of the app that opens this URL (the app claiming the link, else the default browser).
-// Bookmarks use it in the results and the settings.
-fun Context.linkIcon(url: String): Drawable? =
-    (urlHandler(url) ?: urlHandler(BROWSER_PROBE_URL))?.loadIcon(packageManager)
+// Icon of the app that opens this URL: the app claiming the link, else for web links the default
+// browser. Bookmarks use it in the results and the settings.
+fun Context.linkIcon(url: String): Drawable? {
+    val isWeb = url.startsWith("https:", ignoreCase = true) || url.startsWith("http:", ignoreCase = true)
+    return (urlHandler(url) ?: if (isWeb) urlHandler(BROWSER_PROBE_URL) else null)?.loadIcon(packageManager)
+}
+
+// Icon of the activity a bookmark's intent opens, when this app can see it
+fun Context.intentIcon(intent: Intent): Drawable? = try {
+    packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.loadIcon(packageManager)
+} catch (e: Exception) {
+    null
+}
 
 private fun SearchEngine.probeUrl() = url.replace("%s", "test")
 

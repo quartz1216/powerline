@@ -150,8 +150,8 @@ private fun EngineEditDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DialogField("Name", name, { name = it }, nameError.takeIf { showErrors })
-                DialogField("Alias", alias, { alias = it }, aliasError.takeIf { showErrors })
-                DialogField("URL", url, { url = it }, urlError.takeIf { showErrors }, singleLine = false)
+                DialogField("Alias", alias, { alias = it }, aliasError.takeIf { showErrors }, verbatim = true)
+                DialogField("URL", url, { url = it }, urlError.takeIf { showErrors }, singleLine = false, verbatim = true)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

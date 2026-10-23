@@ -29,7 +29,7 @@ object StoredJson {
             .put("packageName", packageName).put("className", className)
     }
 
-    // A bookmark has either an app (both component parts) or a URL; anything else is dropped
+    // A bookmark is exactly one of an app, a link or an intent (see Bookmark); anything else is dropped
     fun bookmarks(json: String): List<Bookmark>? = read(json) {
         val bookmark = Bookmark(
             getString("id"),
@@ -37,11 +37,18 @@ object StoredJson {
             getString("name"),
             optStringOrNull("packageName"),
             optStringOrNull("className"),
-            optStringOrNull("url")
+            optStringOrNull("url"),
+            optStringOrNull("action"),
+            optStringOrNull("data"),
+            optStringOrNull("mimeType")
         )
-        val isApp = bookmark.packageName != null && bookmark.className != null && bookmark.url == null
-        val isUrl = bookmark.url != null && bookmark.packageName == null && bookmark.className == null
-        if (!isApp && !isUrl) throw JSONException("Neither an app nor a URL")
+        val hasIntentParts = bookmark.data != null || bookmark.mimeType != null
+        val valid = when {
+            bookmark.isUrl -> bookmark.action == null && !hasIntentParts && bookmark.packageName == null && bookmark.className == null
+            bookmark.isIntent -> bookmark.className == null || bookmark.packageName != null
+            else -> bookmark.packageName != null && bookmark.className != null && !hasIntentParts
+        }
+        if (!valid) throw JSONException("Not an app, a link or an intent")
         bookmark
     }
 
@@ -50,6 +57,9 @@ object StoredJson {
             .put("packageName", packageName ?: JSONObject.NULL)
             .put("className", className ?: JSONObject.NULL)
             .put("url", url ?: JSONObject.NULL)
+            .put("action", action ?: JSONObject.NULL)
+            .put("data", data ?: JSONObject.NULL)
+            .put("mimeType", mimeType ?: JSONObject.NULL)
     }
 
     fun history(json: String): List<HistoryItem>? = read(json) {

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -25,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.quxomiya.powerline.ui.components.AppIcon
@@ -139,7 +142,9 @@ internal fun DialogField(
     value: String,
     onValueChange: (String) -> Unit,
     error: String?,
-    singleLine: Boolean = true
+    singleLine: Boolean = true,
+    // Aliases, URLs, intent parts: no capitals or corrections from the keyboard
+    verbatim: Boolean = false
 ) {
     OutlinedTextField(
         value = value,
@@ -148,8 +153,15 @@ internal fun DialogField(
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
         singleLine = singleLine,
+        keyboardOptions = if (verbatim) VerbatimKeyboard else KeyboardOptions.Default,
         modifier = Modifier.fillMaxWidth()
     )
 }
+
+private val VerbatimKeyboard = KeyboardOptions(
+    capitalization = KeyboardCapitalization.None,
+    autoCorrectEnabled = false,
+    keyboardType = KeyboardType.Uri
+)
 
 internal fun <T> List<T>.replaced(index: Int, item: T): List<T> = toMutableList().apply { set(index, item) }
