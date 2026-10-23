@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">Powerline</string>
-    <string name="accessibility_service_description">Detects the Alt+Space shortcut to open Powerline. Powerline does not read screen content or record keystrokes.</string>
+    <string name="accessibility_service_description">Detects Alt+Space on a physical keyboard to open Powerline, and closes its search panel when you switch apps (it sees only the package name of the app in front). Powerline does not read screen content or record keystrokes.</string>
 </resources>

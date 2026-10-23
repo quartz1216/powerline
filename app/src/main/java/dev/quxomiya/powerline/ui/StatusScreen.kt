@@ -215,6 +215,17 @@ private fun SettingsPane(
     val context = LocalContext.current
     val disabledBuiltIns by remember { SearchSettingsRepository.get(context) }.disabledBuiltIns.collectAsState()
 
+    var showDisclosure by remember { mutableStateOf(false) }
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(
+            onAgree = {
+                showDisclosure = false
+                openAccessibilitySettings(context)
+            },
+            onDismiss = { showDisclosure = false }
+        )
+    }
+
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
@@ -231,7 +242,10 @@ private fun SettingsPane(
                     PermissionChip(
                         label = "Accessibility",
                         isGranted = accessibilityGranted,
-                        onClick = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                        onClick = {
+                            // Turning it on needs the disclosure first (Google Play policy); turning it off does not
+                            if (accessibilityGranted) openAccessibilitySettings(context) else showDisclosure = true
+                        }
                     )
                     PermissionChip(
                         label = "Power option",
@@ -286,6 +300,44 @@ private fun SettingsPane(
             }
         }
     }
+}
+
+// What the accessibility service is used for, shown before sending the user to turn it on.
+// Google Play requires this in-app disclosure and an explicit agreement for apps that are not
+// accessibility tools. Shown every time instead of remembering the answer, so nothing is stored.
+@Composable
+private fun AccessibilityDisclosureDialog(onAgree: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Use of the accessibility service") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Powerline uses the Android accessibility service only to:")
+                Text(
+                    "• Detect Alt+Space on a physical keyboard and open the search panel. Every other key " +
+                        "passes straight through. No key is recorded, stored or sent anywhere."
+                )
+                Text(
+                    "• Close the panel when you switch apps. For this it sees only the package name of the " +
+                        "app that comes to the front."
+                )
+                Text(
+                    "Powerline cannot read what is on your screen, has no internet permission and sends no " +
+                        "data anywhere."
+                )
+                Text(
+                    "On the next screen, turn on Powerline under Downloaded apps (or Installed apps).",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onAgree) { Text("Agree and continue") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Not now") } }
+    )
+}
+
+private fun openAccessibilitySettings(context: Context) {
+    context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
 }
 
 @Composable
