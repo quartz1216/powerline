@@ -3,7 +3,8 @@
 > **Status:** Phases 0–5 done
 > **Baseline:** `v2/phase6-7-cleanup-release` @ `4b6aa57` (V2 feature-complete, not yet merged to `main`)
 > **Target:** V2.1 — same features, less code, faster overlay
-> **Last updated:** 2026-10-23
+> **Last updated:** 2026-12-11
+> **Distribution:** Tag-triggered GitHub Release APK workflow added. See [publishing instructions](README.md#publishing-a-github-release).
 
 ---
 
