@@ -58,6 +58,21 @@
 - Powerline is an open project. Forks and pull requests are welcome, and you are welcome to use AI for them too.
 - For bugs and ideas, open an [issue](https://github.com/quartz1216/powerline/issues).
 
+## Publishing a GitHub Release
+
+Configure the following repository secrets under **Settings → Secrets and variables → Actions**.
+
+- `RELEASE_KEYSTORE_BASE64` — the release keystore encoded as base64.
+- `RELEASE_STORE_PASSWORD` — the keystore password.
+- `RELEASE_KEY_ALIAS` — the signing key alias.
+- `RELEASE_KEY_PASSWORD` — the signing key password.
+
+Use the same signing key as previous GitHub APKs so users can update in place.
+Set `versionName` and increment `versionCode` in `app/build.gradle.kts` before tagging a release.
+Once the workflow is on the commit to release, push a version tag such as `v2.1.0` to GitHub.
+The workflow tests the app, builds and verifies a signed `Powerline.apk`, and attaches it to the
+tag's GitHub Release. It creates the release with generated notes if needed.
+
 ## License
 Copyright 2026 quxomiya
 
