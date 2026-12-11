@@ -282,9 +282,10 @@ Decided 2026-10-23. Powerline is meant as a PowerToys Command Palette for Androi
 | Winget | Already there: the `play` engine searches the Play Store |
 | Windows Settings | **8.1 Android settings** (System function) |
 | Time and date | **8.2 Time and date** |
-| Bookmarks | **8.3 Bookmarks** (apps and URLs, reached by alias) |
-| Built-in commands | **8.4 Powerline commands** |
-| File search | On hold (8.5) |
+| Bookmarks | **8.3 Bookmarks** (done) |
+| Built-in commands | Dropped (8.4) |
+| File search | Dropped (8.5) |
+| (Windows: Copilot key) | **8.6 Assistants** (planned) |
 | Window Walker | Not possible: apps cannot list other apps' tasks (Android 5.0+). The standby recent row (apps launched from Powerline) stands in |
 | Clipboard history | Left to the keyboard: apps not in front cannot read the clipboard (Android 10+) |
 | Run commands, Terminal profiles, Registry, Services, System commands, Remote Desktop, Performance monitor, PowerToys | No Android counterpart, or not open to apps |
@@ -322,10 +323,26 @@ Different from the Web search and Share aliases, which switch the query to one e
 - [x] Intent bookmarks: one intent URI (`intent:#Intent;action=…;component=…;end`, as `Intent.toUri` writes it), with a Test button. Started without URI grants or a selector; one that does not start shows a toast. (First built as separate Action / Data / Package / Class / Type fields, then changed to one line.) Checked on the Xiaomi Pad mini: an explicit component outside `<queries>` (`com.android.settings/.Settings$WifiSettingsActivity`) starts. Alias, link and intent fields take input verbatim (no keyboard capitals or corrections).
 - [x] Stored with the other search settings (`bookmarks`), so it is backed up like them. Tests: `BookmarksTest`, `StoredJsonTest`, `SearchSettingsRepositoryTest`, `OverlayE2ETest.bookmarkAliasComesFirst`.
 
-### 8.4 Powerline commands
+### 8.4 Powerline commands (dropped)
 
-- [ ] "powerline", "settings" and similar open Powerline's status screen (and, if useful, scroll to a section), next to the info button.
+- Dropped 2026-10-23: the info button in the search panel already opens the status screen, and "powerline" finds the app.
 
-### 8.5 File search (on hold)
+### 8.5 File search (dropped)
 
-- Searching all storage needs `MANAGE_EXTERNAL_STORAGE`, which Play hardly ever allows. If it comes back: index only folders the user picks through the Storage Access Framework (no permission, Play-safe).
+- Dropped 2026-10-23. Searching all storage needs `MANAGE_EXTERNAL_STORAGE`, which Play hardly ever allows. The only Play-safe form (folders the user picks through the Storage Access Framework) is a file manager's job, not a launcher's.
+
+### 8.6 Assistants (planned, not started)
+
+The counterpart of the Copilot key: open an AI assistant from the keyboard. Checked on the Xiaomi Pad mini (2026-10-23):
+
+- `Intent.ACTION_ASSIST` has one activity per assistant app: Google (`GoogleAppImplicitActionAssistGatewayInternal`), Claude (`AssistantOverlayActivity`), ChatGPT (`AssistantProxyActivity`), and also Firefox. Started without a component it shows the system chooser.
+- Which app is the default assistant is not readable by other apps (the `assistant` secure setting is hidden; `RoleManager` only answers for the calling app), so Powerline cannot tell which one the user picked.
+- Gemini (`com.google.android.apps.bard`), Claude and ChatGPT take shared text, so "ask an assistant about what I typed" already works as a Share alias (`cl how do I…`).
+- Today an intent bookmark can already open one assistant: `intent:#Intent;action=android.intent.action.ASSIST;component=com.anthropic.claude/.mainactivity.AssistantOverlayActivity;end`.
+
+Candidate, if it is worth a function at all:
+
+- [ ] An Assistants function: an `<queries>` entry for `ACTION_ASSIST`, and each assistant app found (browsers left out) shown as "Ask <app>" when the query matches its name or "assistant" / "ai". Enter opens that app's assist activity with an explicit component (its overlay where it has one).
+- [ ] With text after a match ("claude what is…"), send the text instead, as the share target does. Or leave text to Share aliases and keep this to opening the assistant.
+- To check: whether an explicit `ACTION_ASSIST` start from the overlay (an accessibility window) shows each app's overlay or opens the full app; whether HyperOS lets a background-started overlay activity through; how to tell browsers from assistants without a list of package names.
+- Decide first: a function, or only a README note on the bookmark above (no code).
